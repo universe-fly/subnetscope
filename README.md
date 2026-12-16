@@ -32,7 +32,7 @@ guessing; unknown names return a friendly 404 with close matches.
 |---|---|---|
 | SN19 Blockmachine | Keyless decentralized RPC: peer health, sync state, EVM block height, on-chain subnet record probe; also the source of the name index (below) | ✅ live, no key |
 | SN4 Targon | Public GPU inventory/pricing API: compute-cost context (cheapest available, median price, availability) | ✅ live, no key |
-| SN13 Data Universe | X/Reddit discussion data for the subnet | ✅ live via native gRPC (`/sn13.v1.Sn13Service/OnDemandData`, hand-rolled protobuf over `node:http2`, no SDK dependency); needs `MACROCOSMOS_API_KEY` + `SN13_ENABLED=1`, limit 10/query (~$0.0015 at $0.15/1K records) |
+| SN13 Data Universe | X/Reddit discussion data for the subnet | ✅ live via native gRPC (`/sn13.v1.Sn13Service/OnDemandData`, hand-rolled protobuf over `node:http2`, no SDK dependency); needs `MACROCOSMOS_API_KEY` + `SN13_ENABLED=1`, limit 10/query (~$0.0015 at $0.15/1K records), trade-bot and off-target posts filtered out |
 | SN28 SayGM | Inference synthesis of the cited assessment (OpenAI-compatible; SN64 Chutes / SN53 engy as alternates) | ✅ Live: real cited assessments via `deepseek-v4.1-flash` on the $1 starter credit (no card), ~$0.0001–0.0006/report; clearly-labeled template fallback on provider failure. SN1 Apex has no inference API (competition platform), so synthesis moved to SN28 |
 | SN75 Hippius | Report snapshot archival (S3-compatible, OAuth free tier 2 GiB) | ✅ Live: Hub API + SigV4 PUT snapshot archival to Hippius S3 (local fallback labeled on failure) |
 
@@ -59,7 +59,7 @@ npm run precache -- 19 64 chutes  # or pick netuids/names
 
 Each subnet goes through the full report pipeline sequentially and is
 archived as a timestamped JSON snapshot to Hippius S3 (SN75; local
-`data/snapshots/` fallback, labeled in the report, when S3 is unavailable). One SN13 query per subnet (limit 10 records); a failure
+`data/snapshots/` fallback, labeled in the report, when S3 is unavailable). One SN13 query per subnet (limit 10 records, relevance-filtered); a failure
 on one subnet never aborts the run, and re-running is safe.
 
 ## Architecture
