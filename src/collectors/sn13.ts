@@ -2,6 +2,7 @@ import http2 from "node:http2";
 import net from "node:net";
 import tls from "node:tls";
 import type { CollectorResult, Sn13Data } from "../types.ts";
+import { subnetByNetuid } from "../subnets.ts";
 
 // SN13 Data Universe (Macrocosmos) — X/Reddit discussion data.
 // Docs: https://datauniverse.macrocosmos.ai/docs/api/getting-started
@@ -15,8 +16,11 @@ import type { CollectorResult, Sn13Data } from "../types.ts";
 // subset we need (string/repeated-string/int64 encode; Struct decode)
 // on top of node:http2.
 //
-// Credit: free tier is $1, API records cost $0.15/1K, so limit stays at
-// 10 (~$0.0015/call worst case) and the report layer caches for 10 min.
+// Credit: free tier is $1, API records cost $0.15/1K. We fetch 10
+// records (~$0.0015/call worst case) because most raw hits are trade-
+// alert bots or posts about other subnets; relevance filtering below
+// keeps only posts that actually discuss the target subnet. The report
+// layer caches for 10 min, so this stays well inside the free tier.
 const HOST = "https://constellation.api.cloud.macrocosmos.ai";
 const METHOD_PATH = "/sn13.v1.Sn13Service/OnDemandData";
 const LIMIT = 10;
@@ -45,17 +49,106 @@ function stringField(field: number, value: string): Buffer {
 
 // OnDemandDataRequest: 1 source, 2 usernames[], 3 keywords[],
 // 4 start_date?, 5 end_date?, 6 limit?, 7 keyword_mode?, 8 url?
+function queryKeywords(netuid: number): string[] {
+  const name = subnetByNetuid(netuid)?.name?.trim();
+  const keywords = [`subnet ${netuid}`, `SN${netuid}`];
+  // The subnet's own name is the strongest discussion signal. A bare
+  // "Bittensor" keyword is deliberately NOT used: it floods the result
+  // set with generic ecosystem posts and trade-alert bots. Names that
+  // are also ordinary words ("Chutes" = kicks in Portuguese) are
+  // kept bare (phrase queries time out upstream); the relevance
+  // filter below requires Bittensor context for generic names.
+  if (name && name.length >= 3) {
+    // Bare name keywords are a trap both ways: generic names flood
+    // "any" mode with unrelated posts (Portuguese "chutes" = kicks),
+    // while rare coined names (blockmachine, Hippius) make the
+    // upstream search time out. Subnet-id keywords plus the project's
+    // likely X handle return fast, on-target discussion.
+    keywords.push(`${name.toLowerCase().replace(/\s+/g, "")}_ai`);
+  }
+  return keywords;
+}
+
 function encodeRequest(netuid: number): Buffer {
   const start = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  // NOTE: keyword_mode "all" and phrase keywords time out upstream, so
+  // generic names rely on the relevance filter's context requirement.
+  const keywords = queryKeywords(netuid);
   return Buffer.concat([
     stringField(1, "X"),
-    stringField(3, "Bittensor"),
-    stringField(3, `subnet ${netuid}`),
-    stringField(3, `SN${netuid}`),
+    ...keywords.map((k) => stringField(3, k)),
     stringField(4, start),
     Buffer.concat([tag(6, 0), varint(LIMIT)]),
     stringField(7, "any"),
   ]);
+}
+
+// ---------- relevance filtering ----------
+// Raw SN13 hits are dominated by automated trade broadcasts (e.g.
+// bittensor_alert "SUBNET 51 BUY ... $TAO ... ALPHA Wallet 5...") and
+// posts about other subnets. A post is only shown if it actually
+// discusses the target subnet.
+const BOT_USERNAME = /(alert|whale|tracker|signals?|bot)$|_alert|alert_/i;
+// Automated trade broadcasts have a rigid shape: "SUBNET 51 #LiumIo BUY
+// 🐬 883 $TAO · $128K · 8,502 ALPHA Wallet 5FsdkKm…". Match that shape,
+// not ordinary discussion that happens to contain the words buy/TAO.
+const TRADE_BROADCAST =
+  /\bsubnet\s*\d+\b[^.]{0,60}\b(BUY|SELL)\b|\b(BUY|SELL)\b[^.]{0,30}[\d,]+\s*\$TAO|ALPHA\s+Wallet|Wallet\s+5[A-Za-z0-9]{4,}|accumulation detected|conviction entering|fresh conviction|major subnet accumulation/i;
+
+interface RawPost {
+  username: string;
+  text: string;
+  url?: string;
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Names that are also ordinary English words need Bittensor context in
+// the same post before they count as a target mention.
+const GENERIC_NAMES = new Set(["apex", "chutes", "templar", "gradients", "nineteen", "data universe", "vanta", "horde", "targon"]);
+
+export function filterRelevantPosts(posts: RawPost[], netuid: number): RawPost[] {
+  const name = subnetByNetuid(netuid)?.name?.trim().toLowerCase();
+  const targetPatterns = [
+    new RegExp(`\\bsubnet\\s*#?${netuid}\\b`, "i"),
+    new RegExp(`\\bsn\\s?${netuid}\\b`, "i"),
+    new RegExp(`\\bnetuid\\s*#?${netuid}\\b`, "i"),
+  ];
+  const namePattern =
+    name && name.length >= 3 ? new RegExp(`\\b${escapeRegExp(name)}\\b`, "i") : null;
+  const seen = new Set<string>();
+  const kept: { post: RawPost; score: number }[] = [];
+
+  for (const post of posts) {
+    const text = post.text;
+    if (!text) continue;
+    // 1. Trade-broadcast bots and automated buy/sell alerts.
+    if (BOT_USERNAME.test(post.username)) continue;
+    if (TRADE_BROADCAST.test(text)) continue;
+    // 2. Posts that name a different subnet and never mention the target.
+    const mentioned = new Set<number>();
+    for (const m of text.matchAll(/\b(?:subnet|sn|netuid)\s*#?(\d{1,3})\b/gi)) {
+      mentioned.add(Number(m[1]));
+    }
+    const mentionsTargetById = targetPatterns.some((re) => re.test(text));
+    let mentionsTargetByName = namePattern ? namePattern.test(text) : false;
+    if (mentionsTargetByName && name && GENERIC_NAMES.has(name)) {
+      mentionsTargetByName =
+        /\b(bittensor|tao|subnet|netuid|alpha|revenue|buybacks?|investors?|inference|gpu|validators?|miners?|emissions?|staking)\b|@\w*(?:bittensor|tao)\w*/i.test(
+          text,
+        );
+    }
+    if (!mentionsTargetById && !mentionsTargetByName) continue;
+    if (mentioned.size > 0 && !mentioned.has(netuid) && !mentionsTargetByName) continue;
+    // 3. Near-duplicate reposts of the same text.
+    const dedupeKey = text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    kept.push({ post, score: (mentionsTargetByName ? 2 : 0) + (mentionsTargetById ? 1 : 0) });
+  }
+  return kept.sort((a, b) => b.score - a.score).map((k) => k.post);
 }
 
 // ---------- protobuf decode (subset) ----------
@@ -192,7 +285,7 @@ async function grpcCall(payload: Buffer, apiKey: string): Promise<Buffer> {
       authorization: `Bearer ${apiKey}`,
       "x-source": "SubnetScope",
     });
-    req.setTimeout(30_000, () => fail(new Error("SN13 gRPC timeout after 30s")));
+    req.setTimeout(60_000, () => fail(new Error("SN13 gRPC timeout after 60s")));
 
     let grpcStatus: string | undefined;
     let grpcMessage: string | undefined;
@@ -240,11 +333,17 @@ export async function collectSn13(netuid: number): Promise<CollectorResult<Sn13D
     return { ...base, status: "missing", reason: "MACROCOSMOS_API_KEY not configured", hint: "Sign up for free Macrocosmos credit, put MACROCOSMOS_API_KEY in .env and set SN13_ENABLED=1 (see .env.example).", evidence: [] };
   }
   if (process.env.SN13_ENABLED !== "1") {
-    return { ...base, status: "missing", reason: "SN13 live calls disabled", hint: "Set SN13_ENABLED=1 in .env. Each report makes one query capped at 10 records (~$0.0015 at $0.15/1K), cached for CACHE_TTL_SECONDS.", evidence: [] };
+    return { ...base, status: "missing", reason: "SN13 live calls disabled", hint: "Set SN13_ENABLED=1 in .env. Each report makes one query capped at 10 records (~$0.0015 at $0.15/1K), relevance-filtered, cached for CACHE_TTL_SECONDS.", evidence: [] };
   }
   const started = Date.now();
   try {
-    const raw = await grpcCall(encodeRequest(netuid), key);
+    let raw: Buffer;
+    try {
+      raw = await grpcCall(encodeRequest(netuid), key);
+    } catch (err) {
+      if (!/timeout/i.test((err as Error).message)) throw err;
+      raw = await grpcCall(encodeRequest(netuid), key);
+    }
     // OnDemandDataResponse: 1 status, 2 data[] (Struct), 3 meta (Struct)
     const fields = decodeMessage(raw);
     const status = fields.get(1)?.[0].bytes?.toString("utf8") ?? "unknown";
@@ -252,26 +351,34 @@ export async function collectSn13(netuid: number): Promise<CollectorResult<Sn13D
     if (status !== "success" && posts.length === 0) {
       throw new Error(`SN13 returned status "${status}" with no data`);
     }
-    const samplePosts = posts.slice(0, 5).map((p) => {
+    const rawPosts: RawPost[] = posts.map((p) => {
       const tweet = p.tweet as Record<string, unknown> | undefined;
       const rawText = [p.content, p.text, p.title, p.body, tweet?.text, tweet?.content].find(
         (v) => typeof v === "string" && v.trim().length > 0,
       ) as string | undefined;
-      const content = rawText ? rawText.replace(/\s+/g, " ").trim() : "";
       const user = (p.user as Record<string, unknown> | undefined)?.username;
       return {
-        title: `${typeof user === "string" ? `${user}: ` : ""}${content.slice(0, 140) || "(untitled)"}`,
+        username: typeof user === "string" ? user : "",
+        text: rawText ? rawText.replace(/\s+/g, " ").trim() : "",
         url: typeof p.uri === "string" ? p.uri : undefined,
       };
     });
+    if (process.env.SN13_DEBUG === "1") {
+      for (const p of rawPosts) console.error(`[sn13-debug] ${p.username}: ${p.text.slice(0, 160)}`);
+    }
+    const relevant = filterRelevantPosts(rawPosts, netuid);
+    const samplePosts = relevant.slice(0, 5).map((p) => ({
+      title: `${p.username ? `${p.username}: ` : ""}${p.text.slice(0, 140) || "(untitled)"}`,
+      url: p.url,
+    }));
     return {
       ...base,
       status: "ok",
       latencyMs: Date.now() - started,
-      data: { postCount: posts.length, samplePosts },
+      data: { postCount: relevant.length, samplePosts },
       evidence: [
-        { label: "Discussion posts returned (X, last 7d)", value: String(posts.length), source: "SN13 OnDemandData (gRPC)", url: "https://datauniverse.macrocosmos.ai/docs/api/getting-started" },
-        { label: "Query", value: `keywords any of [Bittensor, subnet ${netuid}, SN${netuid}], limit ${LIMIT}`, source: "SN13 OnDemandData (gRPC)", url: "https://datauniverse.macrocosmos.ai/docs/api/getting-started" },
+        { label: "Relevant discussion posts (X, last 7d)", value: `${relevant.length} of ${posts.length} fetched, after removing trade-alert bots and off-target posts`, source: "SN13 OnDemandData (gRPC)", url: "https://datauniverse.macrocosmos.ai/docs/api/getting-started" },
+        { label: "Query", value: `keywords any of [${queryKeywords(netuid).join(", ")}], limit ${LIMIT}`, source: "SN13 OnDemandData (gRPC)", url: "https://datauniverse.macrocosmos.ai/docs/api/getting-started" },
       ],
     };
   } catch (err) {
