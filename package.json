@@ -1,0 +1,17 @@
+{
+  "description": "Evidence-linked due-diligence reports for Bittensor subnets (Track 3, Bittensor Global Hackathon)",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "subnetscope",
+  "private": true,
+  "scripts": {
+    "check": "for f in src/*.ts src/collectors/*.ts scripts/*.ts; do node --check \"$f\" || exit 1; done; echo check ok",
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "precache": "node --env-file-if-exists=.env scripts/precache.ts",
+    "refresh-subnets": "node --env-file-if-exists=.env scripts/refresh-subnets.ts"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
