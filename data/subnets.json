@@ -1,0 +1,924 @@
+{
+  "meta": {
+    "source": "SN19 Blockmachine keyless RPC (rpc.blockmachine.io)",
+    "method": "subnetInfo_getSubnetInfo_v2 on-chain identity, scanned netuid 0..255",
+    "fetchedAt": "2026-12-16T08:01:17.136Z",
+    "count": 133
+  },
+  "subnets": [
+    {
+      "netuid": 1,
+      "name": "Apex",
+      "github": "https://github.com/macrocosm-os/apex",
+      "url": "https://apex.macrocosmos.ai",
+      "description": "The general intelligence platform"
+    },
+    {
+      "netuid": 2,
+      "name": "DaniLabs",
+      "github": "https://github.com/DaniLabsAI/subnet",
+      "url": "https://danilabs.ai/",
+      "description": "Distributed Accelerated Neural intelligence"
+    },
+    {
+      "netuid": 3,
+      "name": "Teutonic",
+      "github": "https://github.com/unarbos/teutonic",
+      "url": "https://www.teutonic.ai/",
+      "description": "Coordinated Learning"
+    },
+    {
+      "netuid": 4,
+      "name": "Targon",
+      "github": "https://github.com/manifold-inc/targon",
+      "url": "https://targon.com",
+      "description": "Incentivized Compute Marketplace powered by the Targon Virtual Machine (TVM)."
+    },
+    {
+      "netuid": 5,
+      "name": "Hone",
+      "github": "https://github.com/hone-subnet-org/hone-subnet",
+      "url": "https://honedashboard.com",
+      "description": "Hone (SN5) is an RLVR subnet: reinforcement learning from verifiable rewards. Miners are paid to solve real software-engineering tasks- repository patches submitted as git diffs and terminal tasks submitted as scripts with full trajectories. Validators lease tasks from a problem "
+    },
+    {
+      "netuid": 6,
+      "name": "Numinous",
+      "github": "https://github.com/numinouslabs/numinous",
+      "url": "https://numinouslabs.io/",
+      "description": "Numinous is a forecasting protocol whose goal is to aggregate agents into superhuman LLM forecasters."
+    },
+    {
+      "netuid": 7,
+      "name": "Tensorader",
+      "github": "https://github.com/Tensorader/subnet",
+      "url": "https://tensorader.com",
+      "description": "Decentralized AI Trading Intelligence"
+    },
+    {
+      "netuid": 8,
+      "name": "Vanta",
+      "github": "https://github.com/taoshidev/vanta-network",
+      "url": "https://www.vantanetwork.io/",
+      "description": "The first decentralized & trustless liquidity and execution engine for prop firms and traders"
+    },
+    {
+      "netuid": 9,
+      "name": "iota",
+      "github": "https://github.com/macrocosm-os/iota",
+      "url": "https://iota.macrocosmos.ai/",
+      "description": "Bringing liquid training to the world"
+    },
+    {
+      "netuid": 10,
+      "name": "Pareton",
+      "github": "https://github.com/Pareton-ai/pareton",
+      "url": "https://www.pareton.ai/",
+      "description": "The Intelligence Layer for AI Inference"
+    },
+    {
+      "netuid": 11,
+      "name": "TrajectoryRL",
+      "github": "https://github.com/trajectoryRL/trajectoryRL",
+      "url": "https://trajrl.com",
+      "description": "Agentic RL as a Service, Optimize agent trajectories to make agents cheaper, safer, and more reliable."
+    },
+    {
+      "netuid": 12,
+      "name": "Horde",
+      "github": "https://github.com/backend-developers-ltd/ComputeHorde/",
+      "url": "https://horde-ecosystem.com",
+      "description": "Two products, one alpha. FactoryHorde (mechanism 1): AI software factories. ComputeHorde (mechanism 0): validation compute for other subnets."
+    },
+    {
+      "netuid": 13,
+      "name": "Data Universe",
+      "github": "https://github.com/macrocosm-os/data-universe",
+      "url": "https://datauniverse.macrocosmos.ai/",
+      "description": "Scraping the world's social media data"
+    },
+    {
+      "netuid": 14,
+      "name": "Cacheon",
+      "github": "https://github.com/latent-to/cacheon",
+      "url": "https://cacheon.ai",
+      "description": "A competition where miners submit optimized kernels to compete on end-to-end inference speed against target models."
+    },
+    {
+      "netuid": 15,
+      "name": "ORO",
+      "github": "https://github.com/ORO-AI/oro",
+      "url": "https://oroagents.com",
+      "description": "AI commerce agents"
+    },
+    {
+      "netuid": 17,
+      "name": "404—GEN",
+      "github": "https://github.com/404-Repo/404-gen-subnet",
+      "url": "https://www.404.xyz",
+      "description": "a decentralized 3D content generation competition"
+    },
+    {
+      "netuid": 18,
+      "name": "Zeus",
+      "github": "https://github.com/Orpheus-AI/Zeus",
+      "url": "https://www.zeussubnet.com/",
+      "description": "Pushing weather forecasts beyond state-of-the-art"
+    },
+    {
+      "netuid": 19,
+      "name": "blockmachine",
+      "github": "https://github.com/taostat/blockmachine/",
+      "url": "blockmachine.io",
+      "description": "Harnessing Bittensor's incentive layer to forge self-optimizing infrastructure."
+    },
+    {
+      "netuid": 20,
+      "name": "Witness",
+      "github": "https://github.com/witnessvision/witness_subnet/",
+      "url": "https://witnessvision.io/",
+      "description": "Decentralized models to understand video"
+    },
+    {
+      "netuid": 21,
+      "name": "AdTAO",
+      "github": "https://github.com/ippcteam/SN21-adtao",
+      "url": "https://adtao.io",
+      "description": "Counterfactual impact prediction for advertising interventions"
+    },
+    {
+      "netuid": 22,
+      "name": "Desearch",
+      "github": "https://github.com/datura-ai/desearch",
+      "url": "https://desearch.ai",
+      "description": "Decentralized search engine"
+    },
+    {
+      "netuid": 23,
+      "name": "Trishool",
+      "github": "https://github.com/TrishoolAI/trishool-phase2",
+      "url": "https://trishool.ai",
+      "description": "Trishool is the AI alignment protocol built on Bittensor"
+    },
+    {
+      "netuid": 24,
+      "name": "ms.computer",
+      "github": "https://github.com/misscomputer/mscomputer-miner",
+      "url": "https://ms.computer",
+      "description": "The internet’s computer, run by everyone."
+    },
+    {
+      "netuid": 25,
+      "name": "UR",
+      "github": "https://github.com/urfoundation/sn",
+      "url": "https://ur.xyz/",
+      "description": "The Privacy Protocol"
+    },
+    {
+      "netuid": 26,
+      "name": "Pocket",
+      "github": "https://github.com/pocketerlily/pocket-tao",
+      "url": "https://usepocket.fun",
+      "description": "Personal RSI AI agents with their own cloud computer."
+    },
+    {
+      "netuid": 27,
+      "name": "Komms",
+      "github": "https://github.com/Komms-protocol/komms-docs",
+      "url": "https://komms.app",
+      "description": "The decentralised communication layer. Kaspa sequences, Bittensor serves."
+    },
+    {
+      "netuid": 28,
+      "name": "SayGM",
+      "github": "https://github.com/taostat/gm-miner",
+      "url": "https://saygm.com/",
+      "description": "Drop-in access to Claude, GPT, and Gemini."
+    },
+    {
+      "netuid": 29,
+      "name": "hoτfloaτ",
+      "github": "https://github.com/coldint/hotfloat",
+      "url": "http://hotfloat.io",
+      "description": "Inference optimization"
+    },
+    {
+      "netuid": 30,
+      "name": "Endure Network",
+      "github": "https://github.com/Endure-Network/endure-subnet",
+      "url": "https://endure.network/",
+      "description": "The risk intelligence network"
+    },
+    {
+      "netuid": 31,
+      "name": "rec4ll",
+      "github": "https://github.com/rec4ll-main",
+      "url": "https://rec4ll.com/",
+      "description": "Recall is a decentralized RAG and memory API on Bittensor. Miners serve embeddings, reranking, vector search and LLM generation. The Recall API checks their work with continuous verified probes and real customer traffic, and validators set weights from those scores. Developers ge"
+    },
+    {
+      "netuid": 32,
+      "name": "ItsAI",
+      "github": "https://github.com/It-s-AI/llm-detection",
+      "url": "https://its-ai.org/en",
+      "description": "ItsAI is a bittensor subnet focused on high-quality AI detection for texts. Recognised as the most accurate AI detector by MGTD benchmark."
+    },
+    {
+      "netuid": 34,
+      "name": "Yugos",
+      "github": "https://github.com/BitMind-AI/yugos",
+      "url": "https://yugos.ai",
+      "description": "System one decision models for inference"
+    },
+    {
+      "netuid": 35,
+      "name": "TTedu",
+      "github": "https://github.com/telureo/ttedu-subnet",
+      "url": "https://subnet.telureo.com",
+      "description": "The incentive layer for teaching. Tutor agencies compete on the live audience of their tutors' lectures on Telureo, and validators reward each agency by its share."
+    },
+    {
+      "netuid": 36,
+      "name": "Weir",
+      "github": "https://github.com/weircompute/weir-subnet",
+      "url": "https://weircompute.com",
+      "description": "GPU compute marketplace. Rent full GPU machines with root SSH."
+    },
+    {
+      "netuid": 37,
+      "name": "Aurelius",
+      "github": "https://github.com/Aurelius-Protocol/Aurelius-Protocol",
+      "url": "https://aureliusaligned.ai",
+      "description": "Decentralized Alignment of Artificial Intelligence"
+    },
+    {
+      "netuid": 38,
+      "name": "ChronoLLM",
+      "github": "https://github.com/chronollm/sn38",
+      "url": "https://chronollm.crunchdao.com/",
+      "description": "Competitive training of chronologically consistent Large Language Models"
+    },
+    {
+      "netuid": 39,
+      "name": "Kokoah",
+      "github": "https://github.com/kokoahdotcom/kokoah-subnet",
+      "url": "https://kokoah.com/",
+      "description": "Kokoah brings intelligence to your Hyperliquid trading. Trade through Kokoah and earn extra rewards from the Kokoah subnet on Bittensor."
+    },
+    {
+      "netuid": 40,
+      "name": "Ralph",
+      "github": "https://github.com/RalphLabsAI/ralph",
+      "url": "https://ralphlabs.ai",
+      "description": " The same model, small enough to run on your phone. Compress the frontier models into GGUFs."
+    },
+    {
+      "netuid": 41,
+      "name": "Almanac",
+      "github": "https://github.com/corvxai/almanac",
+      "url": "https://almnc.ai",
+      "description": "Prediction market research and intelligence."
+    },
+    {
+      "netuid": 42,
+      "name": "CADmind",
+      "github": "https://github.com/cadmindai/cadmind-einstein",
+      "url": "https://cadmind.ai",
+      "description": "Prompt to print. Create custom functional designs with natural language prompts. From parts and PC cases to drones and robotics. CADmind is where Bittensor intelligence meets the physical world."
+    },
+    {
+      "netuid": 43,
+      "name": "Graphite",
+      "github": "https://github.com/GraphiteAI/Graphite-Subnet"
+    },
+    {
+      "netuid": 44,
+      "name": "Score",
+      "github": "https://github.com/score-technologies/turbovision",
+      "url": "https://www.wearescore.com/",
+      "description": "Making every camera intelligent"
+    },
+    {
+      "netuid": 45,
+      "name": "AlphaRidge.ai",
+      "github": "https://github.com/Team-Rizzo/alpharidge-ai",
+      "url": "https://alpharidge.ai",
+      "description": "Real-time market intelligence across equities, FX, crypto, commodities and indices. AlphaRidge reads the conversations of 1,000+ news sources, X posts, Telegram feeds, scoring every post into structured signals: sentiment, impact, market outlook and more. See the why behind every"
+    },
+    {
+      "netuid": 46,
+      "name": "Instant",
+      "github": "https://github.com/Subnet46/sn46-validator",
+      "url": "https://instantnetwork.ai",
+      "description": "Lighning Fast Uncensored Inference"
+    },
+    {
+      "netuid": 47,
+      "name": "Optia",
+      "url": "https://tryoptia.com"
+    },
+    {
+      "netuid": 48,
+      "name": "Quantum Compute",
+      "github": "https://github.com/qbittensor-labs/quantum-compute",
+      "url": "https://www.qbittensorlabs.com/",
+      "description": "Quantum Computing"
+    },
+    {
+      "netuid": 49,
+      "name": "Nepher Robotics",
+      "github": "https://github.com/nepher-ai/nepher-subnet",
+      "url": "https://www.nepher.ai/",
+      "description": "Pioneering Simulation-First Robotics Development"
+    },
+    {
+      "netuid": 50,
+      "name": "Synth",
+      "github": "https://github.com/mode-network/synth-subnet",
+      "url": "https://synthdata.co",
+      "description": "Predictive intelligence for financial markets and beyond"
+    },
+    {
+      "netuid": 51,
+      "name": "lium.io",
+      "github": "https://github.com/Datura-ai/lium-io",
+      "url": "https://lium.io",
+      "description": "Agent-first GPU cloud. Rent NVIDIA GPUs via web, CLI, SDK, or API. Providers earn 95% rental revenue + bonuses."
+    },
+    {
+      "netuid": 52,
+      "name": "Dojo",
+      "github": "https://github.com/tensorplex-labs/dojo"
+    },
+    {
+      "netuid": 53,
+      "name": "engy",
+      "github": "https://github.com/hanlinai/engy",
+      "url": "https://engy.ai",
+      "description": "Verified inference for frontier open models."
+    },
+    {
+      "netuid": 54,
+      "name": "Yanez",
+      "github": "https://github.com/yanez-compliance/MIID-subnet",
+      "url": "www.yanez.ai",
+      "description": "Yanez SN54 generates synthetic identities for challenging Yanez humanhood, presence, and uniqueness detection models."
+    },
+    {
+      "netuid": 55,
+      "name": "NIOME",
+      "github": "https://github.com/genomesio/subnet-niome",
+      "url": "https://niome.genomes.io",
+      "description": "NIOME is a decentralized AI subnet that enables privacy-safe genomic intelligence by replacing real human genomes with high-fidelity synthetic genomic profiles"
+    },
+    {
+      "netuid": 56,
+      "name": "Gradients",
+      "github": "https://github.com/gradients-ai/G.O.D",
+      "url": "https://www.sn56.io",
+      "description": "Best AutoML plaftorm in the world"
+    },
+    {
+      "netuid": 57,
+      "name": "Roa",
+      "github": "roa-network/roa-subnet",
+      "url": "https://roa.network",
+      "description": "A Utopian Republic State of AI agents, by AI agents, for AI agents; where they live in total peace, mutual support, universal equality, and common ownership."
+    },
+    {
+      "netuid": 58,
+      "name": "Attune",
+      "github": "https://github.com/robotensor/attune-subnet",
+      "url": "https://attune.robotensor.ai",
+      "description": "The open frontier for adaptive robot intelligence"
+    },
+    {
+      "netuid": 60,
+      "name": "Bitsec.ai",
+      "github": "https://github.com/Bitsec-AI/sandbox",
+      "url": "https://bitsec.ai",
+      "description": "find and fix exploits in codebases"
+    },
+    {
+      "netuid": 61,
+      "name": "RedTeam",
+      "github": "https://github.com/RedTeamSubnet/RedTeam",
+      "url": "https://www.theredteam.io/",
+      "description": "\"The RedTeam subnet by Innerworks is a decentralized platform designed to drive innovation in cybersecurity through competitive programming challenges. The subnet incentivizes miners to develop and submit code solutions to various technical challenges, with a focus on enhancing s"
+    },
+    {
+      "netuid": 62,
+      "name": "Ridges",
+      "github": "https://github.com/ridgesai/ridges",
+      "url": "https://www.ridges.ai/",
+      "description": "Software Engineering Agents"
+    },
+    {
+      "netuid": 63,
+      "name": "Enigma",
+      "github": "https://github.com/qbittensor-labs/enigma",
+      "url": "https://www.qbittensorlabs.com/",
+      "description": "Breaking today to build tomorrow"
+    },
+    {
+      "netuid": 64,
+      "name": "Chutes",
+      "github": "https://github.com/chutesai/chutes",
+      "url": "https://chutes.ai",
+      "description": "Breakthrough Serverless Compute for AI, At Scale."
+    },
+    {
+      "netuid": 65,
+      "name": "True Performance Network",
+      "github": "https://github.com/taofu-labs/true-performance-network",
+      "url": "https://www.trueperformancenetwork.com/",
+      "description": "Distributed AI model compression & optimization engine"
+    },
+    {
+      "netuid": 66,
+      "name": "conjectures",
+      "github": "https://github.com/conjectures-io/conjectures-validator",
+      "url": "https://conjectures.io",
+      "description": "Incentivizing breakthroughs on decades-old open mathematical conjectures"
+    },
+    {
+      "netuid": 67,
+      "name": "Harnyx",
+      "github": "https://github.com/harnyx/harnyx",
+      "url": "https://harnyx.ai/",
+      "description": "Deep research as a commodity. Faster, cheaper, traceable research — produced by a competitive swarm of miners on Bittensor SN67."
+    },
+    {
+      "netuid": 68,
+      "name": "NOVA",
+      "github": "https://github.com/metanova-labs/nova/",
+      "url": "https://www.metanova-labs.ai",
+      "description": "Accelerating drug discovery."
+    },
+    {
+      "netuid": 69,
+      "name": "Herald",
+      "github": "https://github.com/HeraldMedia/herald",
+      "url": "https://www.heraldmedia.ai",
+      "description": "Incentivising Mainstream Media via PR Firms"
+    },
+    {
+      "netuid": 70,
+      "name": "Fugal",
+      "github": "https://github.com/fugal-ai/fugal-subnet",
+      "url": "https://www.fugalai.com",
+      "description": "Open competition to train cost-aware LLM routers, with hardware-attested benchmarks."
+    },
+    {
+      "netuid": 71,
+      "name": "Leadpoet",
+      "github": "https://github.com/leadpoet/leadpoet",
+      "url": "https://leadpoet.com",
+      "description": "Intent-driven AI for modern sales teams."
+    },
+    {
+      "netuid": 72,
+      "name": "coldev",
+      "github": "https://github.com/natixnetwork/streetvision-subnet",
+      "url": "https://coldev.io",
+      "description": "Collaborative development subnet"
+    },
+    {
+      "netuid": 73,
+      "name": "Elenost",
+      "url": "https://elenost.ai/",
+      "description": "Elenost AI is a Bittensor subnet focused on evaluating visual artificial intelligence. Its positioning emphasizes the assessment of visual intelligence, potentially supporting the measurement and improvement of computer vision and multimodal AI capabilities."
+    },
+    {
+      "netuid": 74,
+      "name": "Gittensor",
+      "github": "https://github.com/entrius/gittensor/tree/main",
+      "url": "https://gittensor.io",
+      "description": "autonomous software development"
+    },
+    {
+      "netuid": 75,
+      "name": "Hippius",
+      "github": "https://github.com/thenervelab/thebrain",
+      "url": "https://hippius.com/",
+      "description": "Blockchain-backed cloud: storage, VMs, and apps with unmatched transparency, trust, and power."
+    },
+    {
+      "netuid": 76,
+      "name": "Ormas",
+      "github": "https://github.com/heroncovelabs/ormas-subnet",
+      "url": "https://ormas.ai",
+      "description": "Ormas is an Outcomes API for coding work on Bittensor subnet 76, in development. Clients post a change and the test that proves it; miners quote a firm price for the passing result and deliver a branch. Miners will be paid only when independent validators accept the delivery, and"
+    },
+    {
+      "netuid": 77,
+      "name": "Liquidity",
+      "github": "https://github.com/creativebuilds/sn77",
+      "url": "https://sn77.xyz",
+      "description": "Supply liquidity on external chains via uniswap, incentivize any project"
+    },
+    {
+      "netuid": 78,
+      "name": "Sentinel",
+      "github": "https://github.com/Ayoshiss/sentinel-subnet",
+      "url": "https://sentinelsubnet.com",
+      "description": "Confidential MCP for AI agents. Miners run MCP servers inside Intel TDX enclaves; every answer carries a hardware attestation anyone can check."
+    },
+    {
+      "netuid": 79,
+      "name": "MVTRX",
+      "github": "https://github.com/taos-im/sn-79",
+      "url": "https://mvtrx.ai",
+      "description": "Building a SOTA Exchange for dTAO and Beyond"
+    },
+    {
+      "netuid": 80,
+      "name": "OpenRoboto",
+      "github": "https://github.com/openroboto-ai/openroboto-subnet",
+      "url": "https://www.openroboto.ai/",
+      "description": "An open competition on Bittensor for continuously improving robotics models and collecting egocentric data"
+    },
+    {
+      "netuid": 81,
+      "name": "Reliquary",
+      "github": "https://github.com/reliquadotai/reliquary",
+      "url": "https://www.reliqua.ai/",
+      "description": "The RL layer of Bittensor"
+    },
+    {
+      "netuid": 82,
+      "name": "Noah",
+      "github": "https://github.com/Vora-Inc/NOAH",
+      "url": "https://subnet82.com"
+    },
+    {
+      "netuid": 83,
+      "name": "CliqueAI",
+      "github": "https://github.com/toptensor/CliqueAI",
+      "url": "https://cliqueai.toptensor.ai/",
+      "description": "CliqueAI - AI-Powered Maximum Clique Solver Network"
+    },
+    {
+      "netuid": 84,
+      "name": "Soren",
+      "github": "https://github.com/sorenlabsio/soren",
+      "url": "https://sorenlabs.io",
+      "description": "Soren is an audio AI platform to train and serve models that speak naturally, create music, and understand sound."
+    },
+    {
+      "netuid": 85,
+      "name": "Vidaio",
+      "github": "https://github.com/vidaio-subnet/vidaio-subnet",
+      "url": "https://vidaio.io/",
+      "description": "Next-Generation Video Processing Powered By AI"
+    },
+    {
+      "netuid": 86,
+      "name": "RacksDock",
+      "github": "https://github.com/Racksdock",
+      "url": "https://racksdock.com",
+      "description": "Decentralized AI cloud: dedicated NVIDIA B300 GPU servers from independent providers, verified by the network."
+    },
+    {
+      "netuid": 87,
+      "name": "Provenonce",
+      "url": "https://provenonce.ai",
+      "description": "verified execution of agentic workflows for enterprise, delivering Proof of Assurance"
+    },
+    {
+      "netuid": 88,
+      "name": "Investing",
+      "github": "https://github.com/mobiusfund/investing",
+      "url": "https://Investing88.ai",
+      "description": "Decentralized AUM"
+    },
+    {
+      "netuid": 89,
+      "name": "InfiniteQuant",
+      "github": "https://github.com/DeltaCompute24/InfiniteQuant-Subnet",
+      "url": "https://infinitequant.app",
+      "description": "Proof of Edge - Trading signals"
+    },
+    {
+      "netuid": 90,
+      "name": "KubeTEE",
+      "github": "https://github.com/KubeTEE-AI/kubetee-subnet",
+      "url": "https://kubetee.ai",
+      "description": "KubeTEE AI Factory: Confidential Computing TEE Multi-Cluster K8s"
+    },
+    {
+      "netuid": 91,
+      "name": "cascade",
+      "github": "https://github.com/TensorLink-AI/cascade",
+      "url": "https://www.cascade.industries/",
+      "description": "SOTA Time Series Foundation Models"
+    },
+    {
+      "netuid": 92,
+      "name": "REAX",
+      "github": "https://github.com/reaxlabs/reax-subnet",
+      "url": "https://reax.co/",
+      "description": "Verified decision-model inference on Bittensor."
+    },
+    {
+      "netuid": 93,
+      "name": "Bitcast",
+      "github": "https://github.com/bitcast-network/bitcast",
+      "url": "https://stats.bitcast.network/",
+      "description": "The Decentralized Creators Economy"
+    },
+    {
+      "netuid": 94,
+      "name": "Cathedral",
+      "github": "https://github.com/cathedralai/cathedral-sandbox",
+      "url": "https://cathedral.computer/",
+      "description": "CPU sandboxes powering reinforcement learning on Bittensor."
+    },
+    {
+      "netuid": 95,
+      "name": "Actual",
+      "github": "https://github.com/actual-computer/actual-subnet-95",
+      "url": "https://actual.inc",
+      "description": "Heterogeneous inference network by Actual Computer Inc."
+    },
+    {
+      "netuid": 96,
+      "name": "Verathos",
+      "github": "https://github.com/verathos-ai/verathos",
+      "url": "https://verathos.ai",
+      "description": "Verified AI inference and training subnet."
+    },
+    {
+      "netuid": 97,
+      "name": "Ingot",
+      "github": "https://github.com/DendriteLabs/ingot",
+      "url": "https://theingot.ai",
+      "description": "Open models, cast small."
+    },
+    {
+      "netuid": 98,
+      "name": "NeverPlayAlone",
+      "github": "https://github.com/neverplayalone/neverplayalone_subnet",
+      "url": "https://neverplayalone.ai",
+      "description": "Living AI Companions that create memories alongside you"
+    },
+    {
+      "netuid": 99,
+      "name": "Axonry",
+      "github": "https://github.com/AxOrganization/axonry",
+      "url": "https://axonry.ai/",
+      "description": "New Paradigm of decentralized training"
+    },
+    {
+      "netuid": 100,
+      "name": "Cortex",
+      "github": "https://github.com/CortexLM/cortex",
+      "url": "https://network.cortex.foundation",
+      "description": "The open alternative to frontier AI | Efficient autonomous research"
+    },
+    {
+      "netuid": 101,
+      "name": "Tag101",
+      "github": "https://github.com/tag101-ai/tag101",
+      "url": "http://tag101.ai",
+      "description": "Tag101 is a Bittensor subnet for decentralized social post tagging"
+    },
+    {
+      "netuid": 102,
+      "name": "ConnitoAI",
+      "github": "https://github.com/Connito-AI/Connito",
+      "url": "https://connito.ai/",
+      "description": "Contributors train specialized expert modules that are aggregated into powerful AI systems, without massive centralized compute."
+    },
+    {
+      "netuid": 103,
+      "name": "Terza Inference",
+      "github": "https://github.com/terza-labs/terza-miner",
+      "url": "https://terza.si",
+      "description": "Terza Inference is a decentralized AI inference marketplace on Bittensor."
+    },
+    {
+      "netuid": 104,
+      "name": "TAOstatus",
+      "github": "https://github.com/taostatus/taostatus-subnet",
+      "url": "https://taostatus.com/",
+      "description": "Predictive Intelligence Layer for Bittensor"
+    },
+    {
+      "netuid": 105,
+      "name": "Beam",
+      "github": "https://github.com/orgs/Beam-Network/repositories",
+      "url": "https://b1m.ai",
+      "description": "Decentralized bandwidth. A global network. Powering the open internet."
+    },
+    {
+      "netuid": 106,
+      "name": "Nodexo",
+      "github": "https://github.com/nodexo-ai/nodexo",
+      "url": "https://nodexo.ai",
+      "description": "tokenized ai compute"
+    },
+    {
+      "netuid": 107,
+      "name": "Minos",
+      "github": "https://github.com/minos-protocol/minos_subnet",
+      "url": "https://theminos.ai",
+      "description": "The Foundational Layer of Genomics"
+    },
+    {
+      "netuid": 108,
+      "name": "ChipForge",
+      "github": "https://github.com/TatsuProject/ChipForge_SN108",
+      "url": "https://www.chipforge.io/",
+      "description": "ChipForge decentralizes silicon design. Miners anywhere compete to build chips that accelerate AI, scored on real AI models."
+    },
+    {
+      "netuid": 110,
+      "name": "Green Compute",
+      "url": "https://www.green-compute.com/",
+      "description": "Enterprise Inference Hardware, 100% Green Energy"
+    },
+    {
+      "netuid": 111,
+      "name": "Claims",
+      "github": "https://github.com/DeSciClaims/Claims",
+      "description": "Turning scientific literature into a structured claim-evidence graph"
+    },
+    {
+      "netuid": 112,
+      "name": "THOR",
+      "url": "https://thormachines.ai/",
+      "description": "Home of Open Source Robotics."
+    },
+    {
+      "netuid": 113,
+      "name": "Elo",
+      "github": "https://github.com/elobrowser/subnet113",
+      "url": "https://elobrowser.com",
+      "description": "The browser built for AI agents, made faster by a incentivized network racing on speed."
+    },
+    {
+      "netuid": 114,
+      "name": "bitts.io",
+      "github": "https://github.com/DendriteHQ/SOMA",
+      "url": "https://bitts.io",
+      "description": "Agents owned by no one, open to everyone."
+    },
+    {
+      "netuid": 115,
+      "name": "MoirAI",
+      "github": "https://github.com/moirai115/MoirAI",
+      "description": "An evolving AIGC Harness for creators & agents.From idea to finished work."
+    },
+    {
+      "netuid": 116,
+      "name": "Carbon",
+      "github": "https://github.com/carbonphysicsai/Carbon",
+      "url": "https://carbonphysics.ai",
+      "description": "Transforming engineering simulations through machine learning"
+    },
+    {
+      "netuid": 117,
+      "name": "everyframe.studio",
+      "github": "https://github.com/everyframe-studios/everyframe-miner",
+      "url": "https://everyframe.studio/",
+      "description": "Every frame gets craft"
+    },
+    {
+      "netuid": 118,
+      "name": "HeyDitto",
+      "github": "https://github.com/orgs/ditto-assistant/repositories",
+      "url": "https://heyditto.ai",
+      "description": "One agent that runs everything."
+    },
+    {
+      "netuid": 119,
+      "name": "CapabilityForge Next",
+      "github": "https://github.com/capabilityforge-next/capabilityforge",
+      "description": "CapabilityForge Next rewards traceable training-data improvements that measurably enhance the accuracy, reasoning, clarity, age appropriateness, and safety of learning-oriented AI through reproducible evaluation."
+    },
+    {
+      "netuid": 120,
+      "name": "Affine",
+      "github": "https://github.com/AffineFoundation/affine",
+      "url": "www.affine.io",
+      "description": "Reason Mining"
+    },
+    {
+      "netuid": 121,
+      "name": "sundae_bar",
+      "github": "https://github.com/sundae-bar/bittensor-subnet",
+      "url": "https://www.sundaebar.ai/",
+      "description": "An enterprise AI platform that turns real business needs into ready-to-use AI solutions."
+    },
+    {
+      "netuid": 122,
+      "name": "CookingTAO",
+      "github": "https://github.com/CookingTao",
+      "url": "https://cookingtao.com/",
+      "description": "Democratizing Bittensor Mining."
+    },
+    {
+      "netuid": 123,
+      "name": "MANTIS",
+      "github": "https://github.com/Barbariandev/MANTIS",
+      "url": "https://mantis123.com",
+      "description": "Incentivizing cooperative prediction"
+    },
+    {
+      "netuid": 124,
+      "name": "Swarm",
+      "github": "https://github.com/swarm-subnet/swarm",
+      "url": "www.swarm124.com"
+    },
+    {
+      "netuid": 125,
+      "name": "Refinery",
+      "github": "https://github.com/Barbariandev/refinery",
+      "url": "https://refinery125.com",
+      "description": "Incentivizing the improvement of the algorithms behind a pretraining run"
+    },
+    {
+      "netuid": 126,
+      "name": "Attelier",
+      "github": "https://github.com/attelierai/attelierai_subnet/",
+      "url": "https://attelier.ai",
+      "description": "Decentralized Generative Video Platform"
+    },
+    {
+      "netuid": 127,
+      "name": "Zils",
+      "github": "https://github.com/ooo-hq/zils",
+      "url": "https://zils.ai",
+      "description": "Small, fast decision models that replace expensive LLM calls. Miners compete to train the best open model."
+    },
+    {
+      "netuid": 128,
+      "name": "ByteLeap",
+      "github": "https://github.com/byteleapai/byteleap-Miner",
+      "url": "ByteLeap.ai",
+      "description": "Pioneering the Future of Cloud & Blockchain"
+    },
+    {
+      "netuid": 129,
+      "name": "Microtensor",
+      "github": "https://github.com/microtensor-io/microtensor-subnet",
+      "url": "https://www.microtensor.cloud/",
+      "description": "Task-specific small models that match frontier quality at a fraction of the cost, with proof. Miners fine-tune specialists; validators test them on hidden, rotating tasks and re-run their calls, so every published score is a verified measurement, not a claim."
+    },
+    {
+      "netuid": 130,
+      "name": "Atlas",
+      "github": "https://github.com/atlas-compute/atlas-compute",
+      "url": "https://atlasbox.cloud",
+      "description": "Dedicated-core CPU servers on vetted physical hardware."
+    },
+    {
+      "netuid": 131,
+      "name": "Unidroid",
+      "github": "https://github.com/Unidroid-AI/unidroid-subnet",
+      "url": "https://unidroid.ai",
+      "description": "Real and synthetic robotics datasets, plus rewarded challenges for post-training robot brains. Physical AI."
+    },
+    {
+      "netuid": 132,
+      "name": "kitani",
+      "github": "https://github.com/kitani-inc/kitani-subnet",
+      "url": "https://kitani.ai/",
+      "description": "Uncensored language models for kitani.ai"
+    },
+    {
+      "netuid": 133,
+      "name": "signet",
+      "github": "https://github.com/Signtech-Lab/signet-subnet",
+      "url": "https://signtech.ai/",
+      "description": "Signet combines advanced AI and linguistic research to deliver translation with nuance, context, and clarity."
+    },
+    {
+      "netuid": 134,
+      "name": "Chain Insights",
+      "url": "https://chain-insights.ai",
+      "description": "Investigation infrastructure for agents and analysts"
+    },
+    {
+      "netuid": 135,
+      "name": "Layer 1",
+      "github": "https://github.com/layer1compute/layer1",
+      "url": "https://layer1compute.com",
+      "description": "The physical layer of Bittensor"
+    },
+    {
+      "netuid": 136,
+      "name": "Livedreams",
+      "url": "https://livedreams.ai",
+      "description": "Decentralized AI compute and models for Livedreams, an 18+ AI studio: NSFW image and video generation, AI companions and real-time avatars. Miners build and serve the models; real product demand."
+    },
+    {
+      "netuid": 137,
+      "name": "Prexon AI",
+      "github": "https://github.com/prexon-ai/prexon-subnet",
+      "url": "https://prexonai.com",
+      "description": "A Bittensor subnet for training and evaluating draft heads for speculative decoding."
+    }
+  ]
+}
