@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: subnetscope
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: echo ok
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CACHE_TTL_SECONDS
+        value: "21600"
+      - key: MACROCOSMOS_API_KEY
+        sync: false
+      - key: SN13_ENABLED
+        sync: false
+      - key: SN1_ENABLED
+        sync: false
+      - key: HIPPIUS_S3_ENDPOINT
+        sync: false
+      - key: HIPPIUS_S3_BUCKET
+        sync: false
+      - key: HIPPIUS_S3_ACCESS_KEY_ID
+        sync: false
+      - key: HIPPIUS_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: HIPPIUS_S3_MASTER_ACCESS_KEY_ID
+        sync: false
+      - key: HIPPIUS_S3_MASTER_SECRET_ACCESS_KEY
+        sync: false
+      - key: SAYGM_API_KEY
+        sync: false

@@ -26,6 +26,18 @@ npm start              # http://localhost:8787/
 Ambiguous keywords (e.g. `q=compute`) return a candidate list instead of
 guessing; unknown names return a friendly 404 with close matches.
 
+## Snapshot comparison
+
+Every report compares itself with the most recent archived snapshot for the
+same netuid — read back from Hippius S3 (SN75, SigV4-signed ListObjectsV2 +
+GET) with local `data/snapshots/` as fallback. The report page and JSON API
+(`snapshotComparison`) show previous vs current overall/dimension scores,
+RPC peers, EVM block height, GPU availability/prices, and discussion volume,
+with ▲/▼ deltas. Metrics missing on either side show `n/a`, never estimated;
+subnets without any archived snapshot get a labeled "no history yet" notice.
+Comparison is computed before archiving, so a snapshot never compares
+against itself. Live demo: https://subnetscope.onrender.com (Render Free).
+
 ## Subnet integrations
 
 | Subnet | Role | Status |
@@ -74,6 +86,7 @@ src/
   subnets.ts    name index (data/subnets.json): search, resolve, suggest;
                 SCALE identity extraction shared with the refresh script
   scorecard.ts  transparent scoring; missing inputs score null, never faked
+  snapshot.ts   current-vs-previous snapshot comparison (S3 read + local fallback)
   synthesis.ts  SN28 SayGM assessment (Chutes/engy alternates), template fallback labeled
   report.ts     parallel collection + in-memory cache (CACHE_TTL_SECONDS)
   server.ts     zero-dependency HTTP server: search home, HTML report
