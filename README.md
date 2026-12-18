@@ -38,6 +38,38 @@ subnets without any archived snapshot get a labeled "no history yet" notice.
 Comparison is computed before archiving, so a snapshot never compares
 against itself. Live demo: https://subnetscope.onrender.com (Render Free).
 
+## Citation verification
+
+Every evidence item in a report gets a deterministic ID (`E1`, `E2`, … in
+collector order), shown next to its row. The SN28 SayGM synthesis is
+prompted to cite claims as `[E#]`, and after generation **every citation
+is machine-checked against this report's actual evidence list**
+(`src/citations.ts`, no second model call): `[E3]` must name an existing
+evidence ID, a bracketed URL must match an evidence/sample-post URL from
+this report, and legacy source labels (`[SN19 Blockmachine]`) must match
+a collector, source, or label exactly. Verified citations render as
+clickable anchors to their evidence row; unverified ones are flagged
+`(unverified)` in place. The page and JSON API
+(`synthesis.citationCheck`) show the tally, e.g. `Verified citations:
+13/13`. The template fallback cites evidence IDs too, so it passes the
+same check.
+
+## SN13 timeout fallback
+
+SN13's gRPC endpoint occasionally times out upstream (60s). Instead of
+dropping the discussion dimension, the report then serves the SN13
+section from the most recent archived Hippius snapshot that contains
+discussion data (S3 first, local fallback, scanning a few snapshots
+back) — badged `🕰 cached fallback`, with the snapshot timestamp, key,
+and live error shown; never presented as live. Only timeouts fall back
+(bad key / no credit stay errors), and with no usable snapshot the
+dimension stays honestly unscored. Archived sample posts are re-run
+through the current relevance filter, so trade-alert bots from
+pre-filter snapshots never resurface; if re-filtering removes posts,
+that snapshot's count is shown for context but excluded from scoring.
+Snapshot comparison shows the SN13 metric as `n/a` while fallback is
+active rather than faking a "no change" delta against itself.
+
 ## Subnet integrations
 
 | Subnet | Role | Status |
@@ -86,7 +118,9 @@ src/
   subnets.ts    name index (data/subnets.json): search, resolve, suggest;
                 SCALE identity extraction shared with the refresh script
   scorecard.ts  transparent scoring; missing inputs score null, never faked
-  snapshot.ts   current-vs-previous snapshot comparison (S3 read + local fallback)
+  snapshot.ts   current-vs-previous snapshot comparison (S3 read + local fallback);
+                SN13 timeout fallback to the latest archived discussion data
+  citations.ts  evidence IDs (E1..En) + deterministic citation verification
   synthesis.ts  SN28 SayGM assessment (Chutes/engy alternates), template fallback labeled
   report.ts     parallel collection + in-memory cache (CACHE_TTL_SECONDS)
   server.ts     zero-dependency HTTP server: search home, HTML report
@@ -114,7 +148,7 @@ flags so demo traffic cannot burn the balance.
 See `.env.example`. All variables optional:
 
 - `MACROCOSMOS_API_KEY` — SN13 (free credit on signup; does not include inference)
-- `SN13_ENABLED` — set to `1` after verifying API shape/cost
+- `SN13_ENABLED` — set to `1` after verifying API shape/cost; `SN13_TIMEOUT_MS` overrides the 60s gRPC timeout
 - `SAYGM_API_KEY` — SN28 inference synthesis ($1 starter credit, no card); `CHUTES_API_KEY` / `ENGY_API_KEY` alternates, `SYNTHESIS_ENABLED=0` forces template
 - `HIPPIUS_S3_*` — snapshot archival bucket credentials
 - `PORT`, `CACHE_TTL_SECONDS`
