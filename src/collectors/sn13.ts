@@ -285,7 +285,7 @@ async function grpcCall(payload: Buffer, apiKey: string): Promise<Buffer> {
       authorization: `Bearer ${apiKey}`,
       "x-source": "SubnetScope",
     });
-    const timeoutMs = Number(process.env.SN13_TIMEOUT_MS ?? 60_000);
+    const timeoutMs = Number(process.env.SN13_TIMEOUT_MS ?? 15_000);
     req.setTimeout(timeoutMs, () =>
       fail(new Error(`SN13 gRPC timeout after ${timeoutMs >= 1000 ? `${Math.round(timeoutMs / 1000)}s` : `${timeoutMs}ms`}`)),
     );
@@ -340,13 +340,10 @@ export async function collectSn13(netuid: number): Promise<CollectorResult<Sn13D
   }
   const started = Date.now();
   try {
-    let raw: Buffer;
-    try {
-      raw = await grpcCall(encodeRequest(netuid), key);
-    } catch (err) {
-      if (!/timeout/i.test((err as Error).message)) throw err;
-      raw = await grpcCall(encodeRequest(netuid), key);
-    }
+    // No retry on timeout: a second 15s wait would blow the report
+    // latency budget, and the caller falls back to the latest archived
+    // SN13 snapshot (labeled cached) instead.
+    const raw = await grpcCall(encodeRequest(netuid), key);
     // OnDemandDataResponse: 1 status, 2 data[] (Struct), 3 meta (Struct)
     const fields = decodeMessage(raw);
     const status = fields.get(1)?.[0].bytes?.toString("utf8") ?? "unknown";
