@@ -72,8 +72,8 @@ const sha256Hex = (data: string | Buffer) => createHash("sha256").update(data).d
 const hmac = (key: Buffer | string, data: string) => createHmac("sha256", key).update(data).digest();
 
 /** AWS Signature Version 4 headers for a path-style S3 request. */
-function sigV4Headers(cfg: S3Config, method: string, key: string, body: Buffer, contentType: string): Record<string, string> {
-  const url = new URL(`${cfg.endpoint}/${cfg.bucket}/${key}`);
+function sigV4Headers(cfg: S3Config, method: string, key: string, body: Buffer, contentType: string, query = ""): Record<string, string> {
+  const url = new URL(`${cfg.endpoint}/${cfg.bucket}/${key}${query ? `?${query}` : ""}`);
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const dateStamp = amzDate.slice(0, 8);
@@ -84,7 +84,11 @@ function sigV4Headers(cfg: S3Config, method: string, key: string, body: Buffer, 
     `x-amz-content-sha256:${payloadHash}\n` +
     `x-amz-date:${amzDate}\n`;
   const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
-  const canonicalRequest = [method, url.pathname, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const canonicalQuery = [...url.searchParams.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
+  const canonicalRequest = [method, url.pathname, canonicalQuery, canonicalHeaders, signedHeaders, payloadHash].join("\n");
   const scope = `${dateStamp}/${cfg.region}/s3/aws4_request`;
   const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256Hex(canonicalRequest)].join("\n");
   const kSigning = hmac(hmac(hmac(hmac(`AWS4${cfg.secretAccessKey}`, dateStamp), cfg.region), "s3"), "aws4_request");
@@ -148,4 +152,32 @@ export async function archiveSnapshot(netuid: number, payload: unknown): Promise
   await mkdir(dir, { recursive: true });
   await writeFile(new URL(name, dir), body);
   return { mode: "local", path: `data/snapshots/${name}`, reason };
+}
+
+/** List snapshot object keys with a prefix (S3 ListObjectsV2). Returns []
+ *  when S3 is not configured; throws on HTTP failure so callers can fall
+ *  back to local snapshots. */
+export async function listSnapshotKeys(prefix: string): Promise<string[]> {
+  const cfg = s3Config();
+  if (!cfg) return [];
+  const query = `list-type=2&prefix=${encodeURIComponent(prefix)}`;
+  const res = await fetch(`${cfg.endpoint}/${cfg.bucket}/?${query}`, {
+    headers: sigV4Headers(cfg, "GET", "", Buffer.alloc(0), "application/json", query),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`Hippius S3 list HTTP ${res.status}`);
+  const xml = await res.text();
+  return [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1]);
+}
+
+/** Fetch and parse one archived snapshot JSON object from Hippius S3. */
+export async function getSnapshotJson(key: string): Promise<unknown> {
+  const cfg = s3Config();
+  if (!cfg) throw new Error("Hippius S3 not configured");
+  const res = await fetch(`${cfg.endpoint}/${cfg.bucket}/${key}`, {
+    headers: sigV4Headers(cfg, "GET", key, Buffer.alloc(0), "application/json"),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`Hippius S3 GET HTTP ${res.status}`);
+  return res.json();
 }
