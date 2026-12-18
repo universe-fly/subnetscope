@@ -56,7 +56,7 @@ same check.
 
 ## SN13 timeout fallback
 
-SN13's gRPC endpoint occasionally times out upstream (60s). Instead of
+SN13's gRPC endpoint occasionally times out upstream (15s cap, no retry — a second wait would blow the report latency budget). Instead of
 dropping the discussion dimension, the report then serves the SN13
 section from the most recent archived Hippius snapshot that contains
 discussion data (S3 first, local fallback, scanning a few snapshots
@@ -93,6 +93,15 @@ the snapshot only — no RPC calls, works offline.
 ```bash
 npm run refresh-subnets   # regenerate data/subnets.json from SN19 RPC (free, no key)
 ```
+
+## Homepage shortcuts & startup prewarm
+
+The homepage offers one-click recommended reports (SN19 Blockmachine,
+SN64 Chutes, SN4 Targon). On process start the server silently prewarms
+SN19 and SN64 into the in-memory cache (sequential, non-blocking,
+failures swallowed, once per start; disable with `PREWARM=0`), so the
+first judge click opens instantly while free-tier credit burn stays
+bounded to two reports per deploy/restart under the long cache TTL.
 
 ## Precaching popular subnets
 
@@ -148,7 +157,7 @@ flags so demo traffic cannot burn the balance.
 See `.env.example`. All variables optional:
 
 - `MACROCOSMOS_API_KEY` — SN13 (free credit on signup; does not include inference)
-- `SN13_ENABLED` — set to `1` after verifying API shape/cost; `SN13_TIMEOUT_MS` overrides the 60s gRPC timeout
+- `SN13_ENABLED` — set to `1` after verifying API shape/cost; `SN13_TIMEOUT_MS` overrides the 15s gRPC timeout; `SYNTHESIS_TIMEOUT_MS` caps the inference call (default 12s)
 - `SAYGM_API_KEY` — SN28 inference synthesis ($1 starter credit, no card); `CHUTES_API_KEY` / `ENGY_API_KEY` alternates, `SYNTHESIS_ENABLED=0` forces template
 - `HIPPIUS_S3_*` — snapshot archival bucket credentials
 - `PORT`, `CACHE_TTL_SECONDS`
