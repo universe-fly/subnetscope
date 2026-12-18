@@ -10,42 +10,63 @@ function esc(s: string): string {
 }
 
 const CSS = `
-:root{color-scheme:light dark;--fg:#14181d;--muted:#5b6572;--bg:#fff;--card:#f6f7f9;--line:#dde2e8;
---ok:#15803d;--warn:#b45309;--err:#b91c1c;--accent:#1d4ed8;--bar:#e5e9ef}
-@media(prefers-color-scheme:dark){:root{--fg:#e8ecf1;--muted:#9aa6b2;--bg:#101418;--card:#181e25;--line:#2a333e;--accent:#7aa7ff;--bar:#232c36}}
+:root{color-scheme:dark;--fg:#e6edf3;--muted:#8b98a5;--bg:#0a0e13;--panel:#11161d;--panel2:#161d26;--line:#232d38;
+--ok:#3fb68b;--warn:#e3a008;--err:#f26d6d;--accent:#4cc2ff;--accent2:#7c6cff;--bar:#1c2530}
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:880px;margin:0 auto;padding:1.25rem 1rem 3rem;line-height:1.55;color:var(--fg);background:var(--bg);font-size:16px}
-a{color:var(--accent)}
-h1{font-size:1.6rem;line-height:1.25;margin:.4rem 0}
-h2{font-size:1.15rem;margin:1.8rem 0 .6rem}
+body{font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:0 auto;padding:1.5rem 1.1rem 3.5rem;line-height:1.55;color:var(--fg);background:radial-gradient(900px 420px at 50% -120px,#14202e 0,var(--bg) 60%);font-size:16px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.85rem;line-height:1.2;margin:.35rem 0;letter-spacing:-.02em}
+h2{font-size:1.08rem;margin:1.9rem 0 .65rem;letter-spacing:.01em;text-transform:uppercase;color:#c9d4df}
 .meta,.src{color:var(--muted);font-size:.87rem}
-.badge{font-size:.78rem;font-weight:600;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-.badge.ok{color:var(--ok)}.badge.missing{color:var(--warn)}.badge.error{color:var(--err)}
-.search{display:flex;gap:.5rem;margin:1rem 0;flex-wrap:wrap}
-.search input{flex:1 1 220px;font-size:1rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
-.search button{font-size:1rem;padding:.65rem 1.1rem;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--panel2);padding:.08rem .35rem;border-radius:6px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.82rem;color:var(--muted)}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-block}
+.hero{padding:2.2rem 0 .4rem}.hero p{color:#b7c3cf;max-width:42rem;font-size:1.05rem}
+.badge{font-size:.76rem;font-weight:700;padding:.16rem .6rem;border-radius:999px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap;vertical-align:middle}
+.badge.ok{color:var(--ok);border-color:#1f4a3a}.badge.missing{color:var(--warn);border-color:#57430f}.badge.error{color:var(--err);border-color:#5c2b2b}
+.badge.cites{color:#0a0e13;background:var(--ok);border-color:var(--ok);font-size:.85rem;padding:.3rem .8rem}
+.badge.cites.partial{background:var(--warn);border-color:var(--warn)}
+.search{display:flex;gap:.55rem;margin:1.1rem 0 .4rem;flex-wrap:wrap}
+.search input{flex:1 1 240px;font-size:1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #4cc2ff33}
+.search button{font-size:1rem;font-weight:700;padding:.8rem 1.3rem;border:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer}
+.reco{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:.9rem 0 .3rem}
+.reco a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.95rem 1rem;color:var(--fg)}
+.reco a:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+.reco b{display:block;font-size:1.02rem}.reco span{color:var(--muted);font-size:.85rem}
+.reco .tag{color:var(--accent);font-family:ui-monospace,Menlo,monospace;font-size:.8rem;font-weight:700}
 .chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
-.chips a{border:1px solid var(--line);border-radius:999px;padding:.25rem .7rem;text-decoration:none;font-size:.9rem}
-.scorewrap{display:flex;align-items:center;gap:1.2rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0;flex-wrap:wrap}
-.score{font-size:2.6rem;font-weight:800;line-height:1}
-.dim{margin:.85rem 0}
-.dim .row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.bar{height:12px;background:var(--bar);border-radius:999px;overflow:hidden;margin:.3rem 0}
+.chips a{border:1px solid var(--line);border-radius:999px;padding:.25rem .7rem;font-size:.9rem;color:#c9d4df;background:var(--panel)}
+.chips a:hover{border-color:var(--accent);text-decoration:none}
+.scorewrap{display:flex;align-items:center;gap:1.4rem;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.4rem;margin:1.1rem 0;flex-wrap:wrap}
+.ring{--p:0;width:118px;height:118px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--bar) 0)}
+.ring>div{width:94px;height:94px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+.score{font-size:2.15rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score small{display:block;font-size:.6rem;white-space:nowrap;color:var(--muted);font-weight:600;letter-spacing:.08em}
+.scorefacts{display:grid;gap:.45rem}
+.dim{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;margin:.6rem 0}
+.dim .row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:600}
+.dim .row strong{font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--bar);border-radius:999px;overflow:hidden;margin:.45rem 0}
 .bar>i{display:block;height:100%;border-radius:999px}
-.bar .hi{background:var(--ok)}.bar .mid{background:#d97706}.bar .lo{background:var(--err)}
+.bar .hi{background:var(--ok)}.bar .mid{background:var(--warn)}.bar .lo{background:var(--err)}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.4rem 1.1rem 1rem;margin:1rem 0}
+section.panel h2{margin-top:1rem}
 table{border-collapse:collapse;width:100%}
-td{border-bottom:1px solid var(--line);padding:.5rem .6rem;vertical-align:top;overflow-wrap:anywhere}
-td:first-child{width:34%}
-.notice{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:10px;padding:.7rem .9rem;margin:.6rem 0}
-.notice.error{border-left-color:var(--err)}
+td{border-bottom:1px solid var(--line);padding:.55rem .6rem;vertical-align:top;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+td:first-child{width:34%;color:#c9d4df}
+tr:last-child td{border-bottom:0}
+.delta{font-weight:800;white-space:nowrap}.delta.up{color:var(--ok)}.delta.down{color:var(--err)}.delta.flat{color:var(--muted)}
+.notice{border:1px solid #57430f;border-left:4px solid var(--warn);background:#1d1808;border-radius:12px;padding:.75rem .95rem;margin:.65rem 0}
+.notice.error{border-color:#5c2b2b;border-left-color:var(--err);background:#1e1010}
 .notice p{margin:.2rem 0}
 .posts{padding-left:1.2rem}.posts li{margin:.35rem 0;overflow-wrap:anywhere}
-pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:1rem;border-radius:10px;font:inherit;font-size:.95rem}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);padding:1.1rem;border-radius:14px;font:inherit;font-size:.96rem;line-height:1.65}
 .candidates li{margin:.45rem 0}
-.unverified{color:var(--err);font-weight:600}
-tr:target td{background:var(--card)}
-@media(max-width:560px){body{font-size:15px;padding:1rem .8rem 2.5rem}h1{font-size:1.35rem}.score{font-size:2.1rem}
-td{display:block;width:100%!important;border-bottom:0;padding:.2rem .2rem}tr{display:block;border-bottom:1px solid var(--line);padding:.45rem 0}}
+.unverified{color:var(--err);font-weight:700}
+tr:target td{background:#17301f}
+@media(max-width:640px){body{font-size:15px;padding:1.1rem .85rem 2.5rem}h1{font-size:1.45rem}.reco{grid-template-columns:1fr}
+td{display:block;width:100%!important;border-bottom:0;padding:.18rem .2rem}tr{display:block;border-bottom:1px solid var(--line);padding:.45rem 0}}
 `;
 
 function page(title: string, body: string): string {
@@ -61,6 +82,18 @@ function searchForm(value = ""): string {
 }
 
 const POPULAR = [1, 4, 8, 13, 19, 64, 75, 12];
+const RECOMMENDED = [
+  { netuid: 19, name: "Blockmachine", blurb: "Chain RPC infrastructure" },
+  { netuid: 64, name: "Chutes", blurb: "Serverless GPU inference" },
+  { netuid: 4, name: "Targon", blurb: "GPU compute marketplace" },
+];
+
+function recommendedCards(): string {
+  const cards = RECOMMENDED.map(
+    (r) => `<a href="/report?netuid=${r.netuid}"><span class="tag">SN${r.netuid}</span><b>${esc(r.name)}</b><span>${esc(r.blurb)} →</span></a>`,
+  ).join("");
+  return `<div class="reco">${cards}</div>`;
+}
 
 function popularChips(): string {
   const chips = POPULAR.map((n) => {
@@ -78,9 +111,12 @@ function indexProvenance(): string {
 function renderHome(): string {
   return page(
     "SubnetScope — Bittensor subnet due diligence",
-    `<h1>SubnetScope</h1>
-<p>Evidence-linked due-diligence reports for Bittensor subnets, assembled live from five subnets — every figure cites its source, and missing sections are marked instead of faked.</p>
+    `<div class="hero"><p class="brand"><i></i>SubnetScope</p>
+<h1>Bittensor subnet due diligence,<br>evidence-linked.</h1>
+<p>Live reports assembled from five subnets — every figure cites its source, citations are machine-verified, and missing sections are marked instead of faked.</p></div>
 ${searchForm()}
+<p class="meta">Start with a recommended subnet:</p>
+${recommendedCards()}
 <p class="meta">Popular:</p>${popularChips()}
 ${indexProvenance()}
 <p class="meta">JSON API: <code>/api/report?netuid=19</code> or <code>/api/report?q=chutes</code></p>`,
@@ -124,7 +160,7 @@ function collectorSection(c: CollectorResult<unknown>): string {
   const fallbackNotice = c.fallback
     ? `<div class="notice"><p><strong>Fallback from cached snapshot ${esc(c.fallback.snapshotAt)}</strong> (${c.fallback.source === "hippius-s3" ? "Hippius S3" : "local"} archive${c.fallback.snapshotKey ? `, <code>${esc(c.fallback.snapshotKey)}</code>` : ""}). Live collection failed: ${esc(c.fallback.liveError)}. Figures below are as archived then — not live data.</p></div>`
     : "";
-  return `<section>
+  return `<section class="panel">
 <h2>${esc(c.subnet)} <span class="badge ${badgeCls}">${badge}</span></h2>
 ${fallbackNotice}
 ${notice}
@@ -149,8 +185,12 @@ function comparisonSection(r: Report): string {
   const rows = cmp.metrics
     .map((m) => {
       const delta =
-        m.delta === null ? "n/a" : m.delta === 0 ? "— no change" : `${m.delta > 0 ? "▲ +" : "▼ "}${m.delta.toLocaleString("en-US")}`;
-      return `<tr><td>${esc(m.label)}</td><td>${esc(fmtMetric(m.previous, m.unit))}</td><td><strong>${esc(fmtMetric(m.current, m.unit))}</strong></td><td>${esc(delta)}</td></tr>`;
+        m.delta === null
+          ? `<span class="delta flat">n/a</span>`
+          : m.delta === 0
+            ? `<span class="delta flat">— no change</span>`
+            : `<span class="delta ${m.delta > 0 ? "up" : "down"}">${m.delta > 0 ? "▲ +" : "▼ "}${m.delta.toLocaleString("en-US")}</span>`;
+      return `<tr><td>${esc(m.label)}</td><td>${esc(fmtMetric(m.previous, m.unit))}</td><td><strong>${esc(fmtMetric(m.current, m.unit))}</strong></td><td>${delta}</td></tr>`;
     })
     .join("");
   return `<h2>Snapshot comparison</h2>
@@ -183,7 +223,7 @@ function renderSynthesis(r: Report): string {
     return `[${parts.join(";")}]`;
   });
   const stats = check
-    ? `<p class="meta">Verified citations: ${check.verified}/${check.total} — every citation above was checked against this report's evidence list; verified ones link to their evidence row${check.verified < check.total ? ", unverified ones are flagged in place" : ""}.</p>`
+    ? `<p><span class="badge cites${check.verified < check.total ? " partial" : ""}">✓ Verified citations: ${check.verified}/${check.total}</span> <span class="meta">checked against this report's evidence list; verified ones link to their evidence row${check.verified < check.total ? ", unverified ones are flagged in place" : ""}.</span></p>`
     : "";
   return `<pre>${html}</pre>${stats}`;
 }
@@ -210,8 +250,11 @@ ${scoreBar(d.score)}<p class="meta">${esc(d.note)}</p></div>`,
 ${identityLinks}
 <p class="meta">Generated ${esc(r.generatedAt)} · evidence-linked, free-tier data only</p>
 ${searchForm()}
-<div class="scorewrap"><div class="score">${r.overallScore === null ? "n/a" : `${r.overallScore}<span class="meta">/100</span>`}</div>
-<div>Overall score across ${scored} of ${r.scorecard.length} dimensions with data${r.collectors.sn13.fallback ? " (discussion heat from a cached SN13 snapshot, labeled below)" : ""}.<br><span class="meta">Dimensions without inputs are excluded, never faked.</span></div></div>
+<div class="scorewrap"><div class="ring" style="--p:${r.overallScore ?? 0}"><div><span class="score">${r.overallScore === null ? "n/a" : r.overallScore}<small>OVERALL / 100</small></span></div></div>
+<div class="scorefacts"><div>Overall score across <strong>${scored} of ${r.scorecard.length}</strong> dimensions with data${r.collectors.sn13.fallback ? " (discussion heat from a cached SN13 snapshot, labeled below)" : ""}.</div>
+${r.synthesis.citationCheck ? `<div><span class="badge cites${r.synthesis.citationCheck.verified < r.synthesis.citationCheck.total ? " partial" : ""}">✓ Verified citations: ${r.synthesis.citationCheck.verified}/${r.synthesis.citationCheck.total}</span></div>` : ""}
+${r.collectors.sn13.fallback ? `<div><span class="badge missing">🕰 SN13 cached fallback — ${esc(r.collectors.sn13.fallback.snapshotAt)}</span></div>` : ""}
+<span class="meta">Dimensions without inputs are excluded, never faked.</span></div></div>
 <h2>Scorecard</h2>${dims}
 ${comparisonSection(r)}
 ${collectorSection(r.collectors.sn19)}
@@ -324,4 +367,23 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`SubnetScope listening on http://localhost:${PORT} — try /report?q=chutes or /report?netuid=19`));
+server.listen(PORT, () => {
+  console.log(`SubnetScope listening on http://localhost:${PORT} — try /report?q=chutes or /report?netuid=19`);
+  // Silent one-time prewarm of the recommended demo subnets so the
+  // first judge click opens from cache. Sequential, non-blocking,
+  // failures swallowed; runs once per process start only (the long
+  // CACHE_TTL_SECONDS then holds them), so free-tier credit burn is
+  // bounded to two reports per deploy/restart.
+  if (process.env.PREWARM !== "0") {
+    void (async () => {
+      for (const netuid of [19, 64]) {
+        try {
+          await buildReport(netuid);
+          console.log(`prewarmed SN${netuid}`);
+        } catch {
+          // prewarm failure never affects serving
+        }
+      }
+    })();
+  }
+});

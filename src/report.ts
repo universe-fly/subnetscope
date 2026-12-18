@@ -43,11 +43,16 @@ export async function buildReport(netuid: number, opts: { archive?: boolean } = 
     scorecard: dimensions,
     overallScore: overall,
   };
-  const synthesis = await synthesize(partial);
+  // Synthesis and snapshot comparison are independent; run them in
+  // parallel so neither adds its full latency to the report. Compare
+  // before archiving so a snapshot never compares against itself.
+  const [synthesis, comparison] = await Promise.all([
+    synthesize(partial),
+    buildComparison({ ...partial, synthesis: undefined as never }).catch(() => undefined),
+  ]);
   synthesis.citationCheck = verifyCitations(synthesis.text, collectors);
   const report: Report = { ...partial, synthesis };
-  // Compare before archiving so a snapshot never compares against itself.
-  report.snapshotComparison = await buildComparison(report);
+  report.snapshotComparison = comparison;
 
   if (opts.archive) {
     try {

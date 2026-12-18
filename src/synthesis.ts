@@ -117,7 +117,7 @@ async function chatCompletion(provider: Provider, report: Omit<Report, "synthesi
         { role: "user", content: evidenceDigest(report) },
       ],
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(Number(process.env.SYNTHESIS_TIMEOUT_MS ?? 12_000)),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const body = (await res.json()) as {
