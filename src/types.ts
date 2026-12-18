@@ -1,6 +1,9 @@
 export type CollectorStatus = "ok" | "missing" | "error";
 
 export interface Evidence {
+  /** Deterministic per-report ID (E1, E2, …) assigned in collector order;
+   *  synthesis citations reference these and are verified against them. */
+  id?: string;
   label: string;
   value: string;
   source: string; // subnet + endpoint the value came from
@@ -18,6 +21,38 @@ export interface CollectorResult<T> {
   fetchedAt: string; // ISO timestamp
   data?: T;
   evidence: Evidence[];
+  /** Set when live collection failed and data was served from an archived
+   *  snapshot instead (SN13 timeout fallback). Never presented as live. */
+  fallback?: {
+    kind: "cached-snapshot";
+    /** When the cached data was originally fetched (ISO). */
+    snapshotAt: string;
+    snapshotKey?: string;
+    source: "hippius-s3" | "local";
+    /** Why live collection failed, e.g. the gRPC timeout message. */
+    liveError: string;
+    /** When set, the cached data is shown but excluded from scoring
+     *  (e.g. archived before the relevance filter existed, so its
+     *  counts include trade-alert bots). Value explains why. */
+    scoreExcluded?: string;
+  };
+}
+
+export interface Citation {
+  /** Citation text as written in the synthesis, without brackets. */
+  raw: string;
+  status: "verified" | "unverified";
+  /** Matched evidence ID (E1, E2, …) when verified. */
+  evidenceId?: string;
+  label?: string;
+  source?: string;
+  url?: string;
+}
+
+export interface CitationCheck {
+  verified: number;
+  total: number;
+  citations: Citation[];
 }
 
 export interface Sn19Data {
@@ -104,5 +139,8 @@ export interface Report {
     source: string;
     model?: string;
     text: string;
+    /** Deterministic check of every citation in `text` against this
+     *  report's evidence list (see src/citations.ts). */
+    citationCheck?: CitationCheck;
   };
 }

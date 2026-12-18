@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { listSnapshotKeys, getSnapshotJson } from "./collectors/sn75.ts";
-import type { Report, SnapshotComparison, SnapshotMetric } from "./types.ts";
+import { filterRelevantPosts } from "./collectors/sn13.ts";
+import type { CollectorResult, Report, Sn13Data, SnapshotComparison, SnapshotMetric } from "./types.ts";
 
 /** Snapshot comparison: current report vs the most recent archived snapshot
  *  for the same netuid (Hippius S3 first, local data/snapshots/ fallback).
@@ -49,7 +50,13 @@ export function compareReports(current: Report, previous: SnapshotLike): Snapsho
       num(pc?.sn4?.data?.cheapestAvailable?.available),
     ),
     metric("Median GPU VM price (SN4)", num(current.collectors.sn4.data?.medianCostPerHour), num(pc?.sn4?.data?.medianCostPerHour), "$/hr"),
-    metric("Discussion posts returned (SN13)", num(current.collectors.sn13.data?.postCount), num(pc?.sn13?.data?.postCount)),
+    // When SN13 itself is served from the cached snapshot, comparing it
+    // against that same snapshot would fake a "no change" delta — n/a.
+    metric(
+      "Discussion posts returned (SN13)",
+      current.collectors.sn13.fallback ? null : num(current.collectors.sn13.data?.postCount),
+      num(pc?.sn13?.data?.postCount),
+    ),
   );
   return metrics;
 }
@@ -99,4 +106,135 @@ export async function buildComparison(current: Report): Promise<SnapshotComparis
   } catch (err) {
     return { status: "none", note: `Snapshot comparison unavailable: ${(err as Error).message}`, metrics: [] };
   }
+}
+
+/** SN13 timeout fallback: the most recent archived snapshot (Hippius S3
+ *  first, local fallback) that actually contains SN13 discussion data.
+ *  Scans a few snapshots back because the newest one may itself have
+ *  been archived during an SN13 outage. Returns null when no snapshot
+ *  has usable SN13 data — the dimension then stays honestly unscored. */
+export interface Sn13Fallback {
+  collector: CollectorResult<Sn13Data>;
+  snapshotKey: string;
+  source: "hippius-s3" | "local";
+  /** When the cached SN13 data was originally fetched (ISO). */
+  snapshotAt: string;
+}
+
+function sn13FromSnapshot(
+  snapshot: SnapshotLike,
+  netuid: number,
+): { data: Sn13Data; archivedPostCount: number; refiltered: boolean } | null {
+  const sn13 = snapshot.collectors?.sn13;
+  if (!sn13 || sn13.status !== "ok" || !sn13.data || typeof sn13.data.postCount !== "number") return null;
+  // Re-run today's relevance filter over archived sample posts: snapshots
+  // archived before the filter existed contain trade-alert bots that
+  // must not resurface through the fallback path.
+  const raw = (sn13.data.samplePosts ?? []).map((p) => {
+    const sep = p.title.indexOf(": ");
+    return sep > 0
+      ? { username: p.title.slice(0, sep), text: p.title.slice(sep + 2), url: p.url }
+      : { username: "", text: p.title, url: p.url };
+  });
+  const kept = filterRelevantPosts(raw, netuid);
+  const samplePosts = kept.map((p) => ({
+    title: `${p.username ? `${p.username}: ` : ""}${p.text}`,
+    url: p.url,
+  }));
+  // Snapshots archived before the relevance filter existed counted
+  // trade-alert bots in postCount. When re-filtering removes sample
+  // posts, the archived count is not trustworthy: fall back to the
+  // filtered sample count as a labeled lower bound instead of scoring
+  // bot volume as discussion heat. Modern snapshots pass the filter
+  // unchanged and keep their archived count.
+  const refiltered = kept.length < raw.length;
+  return {
+    data: { postCount: refiltered ? kept.length : sn13.data.postCount, samplePosts },
+    archivedPostCount: sn13.data.postCount,
+    refiltered,
+  };
+}
+
+const FALLBACK_SCAN = 5;
+
+export async function loadSn13Fallback(netuid: number, liveError: string): Promise<Sn13Fallback | null> {
+  const build = (
+    snapshot: SnapshotLike,
+    key: string,
+    source: "hippius-s3" | "local",
+  ): Sn13Fallback | null => {
+    const extracted = sn13FromSnapshot(snapshot, netuid);
+    if (!extracted) return null;
+    const { data, archivedPostCount, refiltered } = extracted;
+    const snapshotAt = snapshot.collectors?.sn13?.fetchedAt ?? snapshot.generatedAt ?? "";
+    return {
+      snapshotKey: key,
+      source,
+      snapshotAt,
+      collector: {
+        subnet: "SN13 Data Universe",
+        status: "ok",
+        fetchedAt: snapshotAt,
+        data,
+        fallback: {
+          kind: "cached-snapshot",
+          snapshotAt,
+          snapshotKey: key,
+          source,
+          liveError,
+          ...(refiltered
+            ? {
+                scoreExcluded:
+                  "cached snapshot predates the SN13 relevance filter, so its post count included trade-alert bots; shown for context, excluded from scoring",
+              }
+            : {}),
+        },
+        evidence: [
+          {
+            label: "Data freshness",
+            value: `fallback from cached snapshot ${snapshotAt} (${source === "hippius-s3" ? "Hippius S3" : "local"} archive) — live SN13 timed out, this is not live data`,
+            source: "SN75 Hippius snapshot archive",
+            url: "https://docs.hippius.com",
+          },
+          {
+            label: "Relevant discussion posts (X, last 7d, as archived)",
+            value: refiltered
+              ? `≥${data.postCount} relevant posts (cached snapshot re-filtered with current relevance rules; archived count was ${archivedPostCount} including trade-alert bots)`
+              : `${data.postCount} posts in the cached snapshot`,
+            source: "SN13 OnDemandData (gRPC), cached",
+            url: "https://datauniverse.macrocosmos.ai/docs/api/getting-started",
+          },
+        ],
+      },
+    };
+  };
+
+  try {
+    const keys = (await listSnapshotKeys(`subnet-${netuid}-`)).sort().reverse().slice(0, FALLBACK_SCAN);
+    for (const key of keys) {
+      const snapshot = (await getSnapshotJson(key).catch(() => null)) as SnapshotLike | null;
+      if (snapshot?.netuid !== netuid) continue;
+      const hit = build(snapshot, key, "hippius-s3");
+      if (hit) return hit;
+    }
+  } catch {
+    // S3 unavailable — try local snapshots below.
+  }
+  try {
+    const dir = new URL("../data/snapshots/", import.meta.url);
+    const names = (await readdir(dir))
+      .filter((n) => n.startsWith(`subnet-${netuid}-`) && n.endsWith(".json"))
+      .sort()
+      .reverse()
+      .slice(0, FALLBACK_SCAN);
+    for (const name of names) {
+      const snapshot = JSON.parse(await readFile(new URL(name, dir), "utf8")) as SnapshotLike;
+      if (snapshot.netuid !== netuid) continue;
+      const hit = build(snapshot, `data/snapshots/${name}`, "local");
+      if (hit) return hit;
+    }
+  } catch {
+    // no local snapshots either
+  }
+  return null;
 }

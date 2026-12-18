@@ -42,6 +42,8 @@ td:first-child{width:34%}
 .posts{padding-left:1.2rem}.posts li{margin:.35rem 0;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);padding:1rem;border-radius:10px;font:inherit;font-size:.95rem}
 .candidates li{margin:.45rem 0}
+.unverified{color:var(--err);font-weight:600}
+tr:target td{background:var(--card)}
 @media(max-width:560px){body{font-size:15px;padding:1rem .8rem 2.5rem}h1{font-size:1.35rem}.score{font-size:2.1rem}
 td{display:block;width:100%!important;border-bottom:0;padding:.2rem .2rem}tr{display:block;border-bottom:1px solid var(--line);padding:.45rem 0}}
 `;
@@ -92,11 +94,18 @@ function scoreBar(score: number | null): string {
 }
 
 function collectorSection(c: CollectorResult<unknown>): string {
-  const badge = c.status === "ok" ? "✅ live" : c.status === "missing" ? "⏳ not enabled" : "⚠️ error";
+  const badge = c.fallback
+    ? "🕰 cached fallback"
+    : c.status === "ok"
+      ? "✅ live"
+      : c.status === "missing"
+        ? "⏳ not enabled"
+        : "⚠️ error";
+  const badgeCls = c.fallback ? "missing" : c.status;
   const rows = c.evidence
     .map(
       (e) =>
-        `<tr><td>${esc(e.label)}</td><td><strong>${esc(e.value)}</strong></td>` +
+        `<tr${e.id ? ` id="evidence-${esc(e.id)}"` : ""}><td>${e.id ? `<span class="src">[${esc(e.id)}]</span> ` : ""}${esc(e.label)}</td><td><strong>${esc(e.value)}</strong></td>` +
         `<td class="src">${e.url ? `<a href="${esc(e.url)}" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source)}</td></tr>`,
     )
     .join("");
@@ -112,8 +121,12 @@ function collectorSection(c: CollectorResult<unknown>): string {
           c.hint ? `<p class="meta">How to enable/fix: ${esc(c.hint)}</p>` : ""
         }<p class="meta">This dimension is excluded from the overall score — never estimated.</p></div>`
       : "";
+  const fallbackNotice = c.fallback
+    ? `<div class="notice"><p><strong>Fallback from cached snapshot ${esc(c.fallback.snapshotAt)}</strong> (${c.fallback.source === "hippius-s3" ? "Hippius S3" : "local"} archive${c.fallback.snapshotKey ? `, <code>${esc(c.fallback.snapshotKey)}</code>` : ""}). Live collection failed: ${esc(c.fallback.liveError)}. Figures below are as archived then — not live data.</p></div>`
+    : "";
   return `<section>
-<h2>${esc(c.subnet)} <span class="badge ${c.status}">${badge}</span></h2>
+<h2>${esc(c.subnet)} <span class="badge ${badgeCls}">${badge}</span></h2>
+${fallbackNotice}
 ${notice}
 ${rows ? `<table>${rows}</table>` : ""}
 ${postList}
@@ -145,6 +158,36 @@ function comparisonSection(r: Report): string {
 <table><tr><td><strong>Metric</strong></td><td><strong>Previous</strong></td><td><strong>Current</strong></td><td><strong>Change</strong></td></tr>${rows}</table>`;
 }
 
+/** Render synthesis text with citations checked against the evidence
+ *  list: verified citations link to their evidence row, unverified ones
+ *  are flagged in place instead of silently trusted. */
+function renderSynthesis(r: Report): string {
+  const check = r.synthesis.citationCheck;
+  const queues = new Map<string, NonNullable<Report["synthesis"]["citationCheck"]>["citations"]>();
+  for (const c of check?.citations ?? []) {
+    const q = queues.get(c.raw.trim()) ?? [];
+    q.push(c);
+    queues.set(c.raw.trim(), q);
+  }
+  const html = esc(r.synthesis.text).replace(/\[([^\[\]]+)\]/g, (whole, inner: string) => {
+    const parts = inner.split(";").map((p) => {
+      const key = p.trim();
+      const citation = queues.get(key)?.shift();
+      if (!citation) return esc(p);
+      if (citation.status === "verified" && citation.evidenceId) {
+        return `<a href="#evidence-${esc(citation.evidenceId)}" title="${esc(citation.label ?? "")} — ${esc(citation.source ?? "")}">${esc(p)}</a>`;
+      }
+      if (citation.status === "verified") return esc(p);
+      return `<span class="unverified" title="No matching evidence in this report">${esc(p)} (unverified)</span>`;
+    });
+    return `[${parts.join(";")}]`;
+  });
+  const stats = check
+    ? `<p class="meta">Verified citations: ${check.verified}/${check.total} — every citation above was checked against this report's evidence list; verified ones link to their evidence row${check.verified < check.total ? ", unverified ones are flagged in place" : ""}.</p>`
+    : "";
+  return `<pre>${html}</pre>${stats}`;
+}
+
 function renderReport(r: Report): string {
   const title = `Subnet ${r.netuid}${r.subnetName ? ` — ${r.subnetName}` : ""}`;
   const entry = subnetByNetuid(r.netuid);
@@ -168,7 +211,7 @@ ${identityLinks}
 <p class="meta">Generated ${esc(r.generatedAt)} · evidence-linked, free-tier data only</p>
 ${searchForm()}
 <div class="scorewrap"><div class="score">${r.overallScore === null ? "n/a" : `${r.overallScore}<span class="meta">/100</span>`}</div>
-<div>Overall score across ${scored} of ${r.scorecard.length} dimensions with live data.<br><span class="meta">Dimensions without inputs are excluded, never faked.</span></div></div>
+<div>Overall score across ${scored} of ${r.scorecard.length} dimensions with data${r.collectors.sn13.fallback ? " (discussion heat from a cached SN13 snapshot, labeled below)" : ""}.<br><span class="meta">Dimensions without inputs are excluded, never faked.</span></div></div>
 <h2>Scorecard</h2>${dims}
 ${comparisonSection(r)}
 ${collectorSection(r.collectors.sn19)}
@@ -176,7 +219,7 @@ ${collectorSection(r.collectors.sn4)}
 ${collectorSection(r.collectors.sn13)}
 ${collectorSection(r.collectors.sn75)}
 <h2>Assessment <span class="badge">${esc(r.synthesis.mode)}</span></h2>
-<pre>${esc(r.synthesis.text)}</pre>
+${renderSynthesis(r)}
 <p class="meta">JSON: <a href="/api/report?netuid=${r.netuid}">/api/report?netuid=${r.netuid}</a> · archive a snapshot: <a href="/report?netuid=${r.netuid}&amp;archive=1">/report?netuid=${r.netuid}&amp;archive=1</a></p>
 ${indexProvenance()}`,
   );

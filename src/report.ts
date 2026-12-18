@@ -5,7 +5,8 @@ import { collectSn75, archiveSnapshot } from "./collectors/sn75.ts";
 import { buildScorecard } from "./scorecard.ts";
 import { synthesize } from "./synthesis.ts";
 import { subnetByNetuid } from "./subnets.ts";
-import { buildComparison } from "./snapshot.ts";
+import { buildComparison, loadSn13Fallback } from "./snapshot.ts";
+import { assignEvidenceIds, verifyCitations } from "./citations.ts";
 import type { Report } from "./types.ts";
 
 const cache = new Map<number, { at: number; report: Report }>();
@@ -21,7 +22,18 @@ export async function buildReport(netuid: number, opts: { archive?: boolean } = 
     collectSn13(netuid),
     collectSn75(),
   ]);
-  const collectors = { sn19, sn4, sn13, sn75 };
+  // SN13 gRPC timeouts are an upstream flake, not missing data: serve
+  // the most recent archived SN13 section, clearly labeled as a cached
+  // fallback with its original timestamp — never as live data. Only
+  // timeouts fall back; other errors (bad key, no credit) stay errors,
+  // and with no usable snapshot the dimension stays unscored.
+  let sn13Result = sn13;
+  if (sn13.status === "error" && /timeout/i.test(sn13.reason ?? "")) {
+    const fallback = await loadSn13Fallback(netuid, sn13.reason ?? "SN13 timeout").catch(() => null);
+    if (fallback) sn13Result = fallback.collector;
+  }
+  const collectors = { sn19, sn4, sn13: sn13Result, sn75 };
+  const nextEvidenceId = assignEvidenceIds(collectors);
   const { dimensions, overall } = buildScorecard(collectors);
   const partial: Omit<Report, "synthesis"> = {
     netuid,
@@ -31,7 +43,9 @@ export async function buildReport(netuid: number, opts: { archive?: boolean } = 
     scorecard: dimensions,
     overallScore: overall,
   };
-  const report: Report = { ...partial, synthesis: await synthesize(partial) };
+  const synthesis = await synthesize(partial);
+  synthesis.citationCheck = verifyCitations(synthesis.text, collectors);
+  const report: Report = { ...partial, synthesis };
   // Compare before archiving so a snapshot never compares against itself.
   report.snapshotComparison = await buildComparison(report);
 
@@ -49,12 +63,14 @@ export async function buildReport(netuid: number, opts: { archive?: boolean } = 
       sn75.evidence.push(
         archived.mode === "s3"
           ? {
+              id: `E${nextEvidenceId}`,
               label: "Report snapshot (Hippius S3)",
               value: archived.etag ? `uploaded, ETag ${archived.etag}` : "uploaded",
               source: "SN75 Hippius S3 SigV4 PUT",
               url: archived.url,
             }
           : {
+              id: `E${nextEvidenceId}`,
               label: "Report snapshot (local fallback)",
               value: archived.path,
               source: archived.reason ?? "SN75 local archival",

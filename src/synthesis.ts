@@ -108,9 +108,11 @@ async function chatCompletion(provider: Provider, report: Omit<Report, "synthesi
           role: "system",
           content:
             "You write concise, evidence-cited due-diligence assessments of Bittensor subnets. " +
-            "Use ONLY the evidence provided; never invent figures. Cite every claim with its " +
-            "source label in brackets, e.g. [SN19 Blockmachine]. Flag missing sections and " +
-            "what to verify next. Plain text, at most ~250 words.",
+            "Use ONLY the evidence provided; never invent figures. Cite every claim with the " +
+            "evidence ID in brackets, e.g. [E3] — only IDs that appear in the evidence list " +
+            "below; citations are machine-checked against that list and unverifiable ones " +
+            "are flagged. Flag missing or cached-fallback sections and what to verify next. " +
+            "Plain text, at most ~250 words.",
         },
         { role: "user", content: evidenceDigest(report) },
       ],
@@ -143,8 +145,13 @@ function evidenceDigest(report: Omit<Report, "synthesis">): string {
       lines.push(`- ${collector.subnet}: ${collector.status} (${collector.reason ?? "no reason given"})`);
       continue;
     }
+    if (collector.fallback) {
+      lines.push(
+        `- ${collector.subnet}: CACHED FALLBACK from snapshot ${collector.fallback.snapshotAt} (live call failed: ${collector.fallback.liveError}) — describe as cached, not live.`,
+      );
+    }
     for (const e of collector.evidence) {
-      lines.push(`- ${e.label}: ${e.value} [${e.source}]`);
+      lines.push(`- [${e.id ?? "?"}] ${e.label}: ${e.value} (${e.source})`);
     }
   }
   return lines.join("\n");
@@ -152,11 +159,15 @@ function evidenceDigest(report: Omit<Report, "synthesis">): string {
 
 function templateSynthesis(report: Omit<Report, "synthesis">, reason: string): string {
   const lines: string[] = [
-    `[Template synthesis — ${reason}; every figure below is live collector evidence.]`,
+    `Template synthesis — ${reason}; every figure below is collector evidence from this report.`,
     `Subnet ${report.netuid} report generated ${report.generatedAt}. Overall score: ${report.overallScore ?? "n/a (insufficient data)"}/100 across ${report.scorecard.filter((d) => d.score !== null).length} scored dimensions.`,
   ];
   for (const dim of report.scorecard) {
-    lines.push(`- ${dim.name}: ${dim.score === null ? "not scored" : `${dim.score}/100`} — ${dim.note}.`);
+    // Cite the first evidence item of the dimension's collector so the
+    // template path passes the same citation check as AI synthesis.
+    const collector = Object.values(report.collectors).find((c) => dim.name.includes(c.subnet.split(" ")[0]));
+    const cite = collector?.evidence[0]?.id ? ` [${collector.evidence[0].id}]` : "";
+    lines.push(`- ${dim.name}: ${dim.score === null ? "not scored" : `${dim.score}/100`} — ${dim.note}.${cite}`);
   }
   const missing = Object.values(report.collectors).filter((c) => c.status !== "ok");
   if (missing.length) {

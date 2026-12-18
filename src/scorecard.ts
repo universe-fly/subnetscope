@@ -34,11 +34,19 @@ export function buildScorecard(c: Collectors): { dimensions: ScoreDimension[]; o
     dimensions.push({ name: "Compute market context (SN4)", score: null, note: c.sn4.reason ?? "no data" });
   }
 
-  if (c.sn13.status === "ok" && c.sn13.data) {
+  if (c.sn13.status === "ok" && c.sn13.data && c.sn13.fallback?.scoreExcluded) {
+    dimensions.push({
+      name: "Discussion heat (SN13)",
+      score: null,
+      note: `cached snapshot ${c.sn13.fallback.snapshotAt} shown below, excluded from scoring: ${c.sn13.fallback.scoreExcluded}`,
+    });
+  } else if (c.sn13.status === "ok" && c.sn13.data) {
     dimensions.push({
       name: "Discussion heat (SN13)",
       score: Math.min(100, c.sn13.data.postCount * 5),
-      note: `${c.sn13.data.postCount} recent posts returned`,
+      note: c.sn13.fallback
+        ? `${c.sn13.data.postCount} recent posts (cached snapshot ${c.sn13.fallback.snapshotAt}; live SN13 timed out)`
+        : `${c.sn13.data.postCount} recent posts returned`,
     });
   } else {
     dimensions.push({ name: "Discussion heat (SN13)", score: null, note: c.sn13.reason ?? "no data" });
