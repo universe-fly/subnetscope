@@ -285,7 +285,10 @@ async function grpcCall(payload: Buffer, apiKey: string): Promise<Buffer> {
       authorization: `Bearer ${apiKey}`,
       "x-source": "SubnetScope",
     });
-    req.setTimeout(60_000, () => fail(new Error("SN13 gRPC timeout after 60s")));
+    const timeoutMs = Number(process.env.SN13_TIMEOUT_MS ?? 60_000);
+    req.setTimeout(timeoutMs, () =>
+      fail(new Error(`SN13 gRPC timeout after ${timeoutMs >= 1000 ? `${Math.round(timeoutMs / 1000)}s` : `${timeoutMs}ms`}`)),
+    );
 
     let grpcStatus: string | undefined;
     let grpcMessage: string | undefined;
