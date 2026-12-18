@@ -121,6 +121,30 @@ ${postList}
 </section>`;
 }
 
+function fmtMetric(v: number | null, unit: string): string {
+  if (v === null) return "n/a";
+  const n = unit === "$/hr" ? `$${v}` : v.toLocaleString("en-US");
+  return unit === "/100" ? `${n}/100` : unit === "$/hr" ? `${n}/hr` : n;
+}
+
+function comparisonSection(r: Report): string {
+  const cmp = r.snapshotComparison;
+  if (!cmp || cmp.status !== "ok") {
+    return `<h2>Snapshot comparison</h2>
+<div class="notice"><p>${esc(cmp?.note ?? "No archived snapshot for this subnet yet.")}</p></div>`;
+  }
+  const rows = cmp.metrics
+    .map((m) => {
+      const delta =
+        m.delta === null ? "n/a" : m.delta === 0 ? "— no change" : `${m.delta > 0 ? "▲ +" : "▼ "}${m.delta.toLocaleString("en-US")}`;
+      return `<tr><td>${esc(m.label)}</td><td>${esc(fmtMetric(m.previous, m.unit))}</td><td><strong>${esc(fmtMetric(m.current, m.unit))}</strong></td><td>${esc(delta)}</td></tr>`;
+    })
+    .join("");
+  return `<h2>Snapshot comparison</h2>
+<p class="meta">${esc(cmp.note)}${cmp.previousAt ? ` Previous snapshot: ${esc(cmp.previousAt)}.` : ""}${cmp.snapshotKey ? ` <code>${esc(cmp.snapshotKey)}</code>` : ""}</p>
+<table><tr><td><strong>Metric</strong></td><td><strong>Previous</strong></td><td><strong>Current</strong></td><td><strong>Change</strong></td></tr>${rows}</table>`;
+}
+
 function renderReport(r: Report): string {
   const title = `Subnet ${r.netuid}${r.subnetName ? ` — ${r.subnetName}` : ""}`;
   const entry = subnetByNetuid(r.netuid);
@@ -146,6 +170,7 @@ ${searchForm()}
 <div class="scorewrap"><div class="score">${r.overallScore === null ? "n/a" : `${r.overallScore}<span class="meta">/100</span>`}</div>
 <div>Overall score across ${scored} of ${r.scorecard.length} dimensions with live data.<br><span class="meta">Dimensions without inputs are excluded, never faked.</span></div></div>
 <h2>Scorecard</h2>${dims}
+${comparisonSection(r)}
 ${collectorSection(r.collectors.sn19)}
 ${collectorSection(r.collectors.sn4)}
 ${collectorSection(r.collectors.sn13)}

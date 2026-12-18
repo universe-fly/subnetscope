@@ -5,6 +5,7 @@ import { collectSn75, archiveSnapshot } from "./collectors/sn75.ts";
 import { buildScorecard } from "./scorecard.ts";
 import { synthesize } from "./synthesis.ts";
 import { subnetByNetuid } from "./subnets.ts";
+import { buildComparison } from "./snapshot.ts";
 import type { Report } from "./types.ts";
 
 const cache = new Map<number, { at: number; report: Report }>();
@@ -31,6 +32,8 @@ export async function buildReport(netuid: number, opts: { archive?: boolean } = 
     overallScore: overall,
   };
   const report: Report = { ...partial, synthesis: await synthesize(partial) };
+  // Compare before archiving so a snapshot never compares against itself.
+  report.snapshotComparison = await buildComparison(report);
 
   if (opts.archive) {
     try {

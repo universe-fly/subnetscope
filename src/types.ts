@@ -67,6 +67,23 @@ export interface ScoreDimension {
   note: string;
 }
 
+export interface SnapshotMetric {
+  label: string;
+  current: number | null;
+  previous: number | null;
+  delta: number | null; // current - previous, null when either side missing
+  unit: string;
+}
+
+export interface SnapshotComparison {
+  status: "ok" | "none";
+  source?: "hippius-s3" | "local";
+  snapshotKey?: string;
+  previousAt?: string;
+  note: string;
+  metrics: SnapshotMetric[];
+}
+
 export interface Report {
   netuid: number;
   /** On-chain subnet name from the SN19 identity index, if known. */
@@ -80,6 +97,7 @@ export interface Report {
   };
   scorecard: ScoreDimension[];
   overallScore: number | null;
+  snapshotComparison?: SnapshotComparison;
   synthesis: {
     mode: "sn28-saygm" | "sn64-chutes" | "sn53-engy" | "template-fallback";
     /** Where the assessment came from: subnet + endpoint + model, or why it fell back. */
